@@ -785,6 +785,7 @@
 
       <!-- TAB 2: Squad Builder -->
       <section id="tab-squads" class="tab-panel hidden animate-fade space-y-4">
+        <div id="squad-perm-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border"></div>
         <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
@@ -839,6 +840,7 @@
       <!-- TAB 3: Checklist & Export -->
       <!-- TAB: Loot Split & Settlement (per expedition) -->
       <section id="tab-loot" class="tab-panel hidden animate-fade space-y-4">
+        <div id="loot-perm-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border"></div>
         <!-- Loot Summary KPI Row -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-card rounded-xl p-3.5 sm:p-4 space-y-1">
@@ -2029,6 +2031,77 @@ function jsonResponse_(obj) {
       modal.classList.remove('flex');
     }
 
+    function getRaidOwnerLabel(r) {
+      if (!r) return '團長';
+      if (r.ownerUsername) return `${r.leader}（帳號：${r.ownerUsername}）`;
+      return r.leader || '團長';
+    }
+
+    function isRaidLeader(r) {
+      const acct = getCurrentAccount();
+      if (!acct || !r) return false;
+      const u = (acct.username || '').trim().toLowerCase();
+      const ign = (acct.profile && acct.profile.ign ? acct.profile.ign : '').trim().toLowerCase();
+      if (r.ownerUsername) {
+        return u === r.ownerUsername.trim().toLowerCase();
+      }
+      // Fallback for legacy/sample expeditions created before account tracking
+      const leaderKey = (r.leader || '').trim().toLowerCase();
+      return Boolean(leaderKey) && (u === leaderKey || (ign && ign === leaderKey));
+    }
+
+    function requireLeader(r, actionLabel = '編輯') {
+      if (isRaidLeader(r)) return true;
+      const acct = getCurrentAccount();
+      if (!acct) {
+        showToast(`僅開團團長「${r.leader}」可${actionLabel}，請先登入團長帳號！`, 'error');
+        openAuthModal('login');
+      } else {
+        showToast(`權限不足：目前為唯讀模式，僅開團團長「${getRaidOwnerLabel(r)}」可${actionLabel}。`, 'error');
+      }
+      return false;
+    }
+
+    function applyPermissionUI(r) {
+      const canEdit = isRaidLeader(r);
+      const acct = getCurrentAccount();
+      const ownerLabel = getRaidOwnerLabel(r);
+
+      const bannerHtml = canEdit
+        ? `<span class="flex items-center gap-1.5 text-emerald-200 font-semibold">👑 您是目前場次的開團團長，擁有小隊編組與寶物分贓完整編輯權限。</span>`
+        : `<span class="flex items-center gap-1.5 text-amber-200">🔒 <strong>唯讀模式</strong>：僅開團團長「<strong>${escapeHtml(ownerLabel)}</strong>」可編輯此頁內容（所有人皆可檢視與複製報告）。</span>` +
+          (!acct ? `<button type="button" data-quick-login="1" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 font-bold border border-amber-400/40 transition">登入為團長</button>` : '');
+
+      const bannerCls = canEdit
+        ? 'rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border bg-emerald-950/30 border-emerald-500/35'
+        : 'rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border bg-amber-950/35 border-amber-500/35';
+
+      ['squad-perm-banner', 'loot-perm-banner'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.className = bannerCls;
+          el.innerHTML = bannerHtml;
+        }
+      });
+
+      // Disable/enable Squad Builder top buttons
+      ['btn-auto-balance', 'btn-clear-squads'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = !canEdit;
+          el.classList.toggle('opacity-45', !canEdit);
+          el.classList.toggle('cursor-not-allowed', !canEdit);
+        }
+      });
+
+      // Disable/enable Loot Split controls
+      document.querySelectorAll('#loot-item-form input, #loot-item-form select, #loot-item-form button, #loot-expense-form input, #loot-expense-form select, #loot-expense-form button, .loot-preset-btn, .exp-preset-btn, #loot-split-mode, #loot-tax-rate, #loot-custom-count, #loot-exclude-buyers').forEach(el => {
+        el.disabled = !canEdit;
+        el.classList.toggle('opacity-50', !canEdit);
+        el.classList.toggle('cursor-not-allowed', !canEdit);
+      });
+    }
+
     function getActiveRaid() {
       return state.expeditions.find(r => r.id === activeRaidId) || null;
     }
@@ -2409,9 +2482,9 @@ function jsonResponse_(obj) {
                 <span class="font-mono font-semibold ${amtClass}">${fmtCurrency(it.price, cur)}</span>
               </td>
               <td class="py-2 px-3 text-right">
-                <button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除">
+                ${isRaidLeader(r) ? `<button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除">` : `<span class="text-[10px] text-stone-600">🔒</span>`}${isRaidLeader(r) ? '' : '<!--'}
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
+                </button>${isRaidLeader(r) ? '' : '-->'}
               </td>
             </tr>
           `;
@@ -2434,9 +2507,7 @@ function jsonResponse_(obj) {
               <div class="flex items-center gap-2">
                 ${badge}
                 <span class="font-mono text-rose-300 font-semibold">- ${fmtCurrency(ex.amount, cur)}</span>
-                <button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
+                ${isRaidLeader(r) ? `<button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : '<span class="text-[10px] text-stone-600">🔒</span>'}
               </div>
             </div>
           `;
@@ -2495,6 +2566,7 @@ function jsonResponse_(obj) {
       renderLoot(r);
       renderChecklist(r);
       renderAnnouncement(r);
+      applyPermissionUI(r);
       refreshIcons();
     }
 
@@ -2772,7 +2844,7 @@ function jsonResponse_(obj) {
             <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs">
               <span class="font-bold text-white">${escapeHtml(m.ign)}</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] ${bc.bg} ${bc.text}">${escapeHtml(m.job)}</span>
-              <select data-assign-id="${m.id}" class="assign-select px-1.5 py-0.5 rounded bg-obsidian-850 border border-white/15 text-[11px] text-amber-200 outline-none">
+              <select data-assign-id="${m.id}" ${isRaidLeader(r) ? '' : 'disabled'} class="assign-select px-1.5 py-0.5 rounded bg-obsidian-850 border border-white/15 text-[11px] text-amber-200 outline-none disabled:opacity-45 disabled:cursor-not-allowed">
                 <option value="">指派至...</option>
                 ${[1,2,3,4,5].map(n => {
                   const cnt = mainMembers.filter(x => x.squad === n).length;
@@ -2820,7 +2892,7 @@ function jsonResponse_(obj) {
                     ${(m.duties || []).map(dt => { const info = DUTY_STYLE_MAP[dt]; return info ? `<span class="px-1 py-0 rounded border text-[9px] font-bold ${info.cls}">${info.icon}${info.short}</span>` : ''; }).join('')}
                   </div>
                 </div>
-                <select data-move-id="${m.id}" class="move-select px-1 py-0.5 rounded bg-obsidian-850 border border-white/10 text-[10px] text-stone-300 outline-none shrink-0">
+                <select data-move-id="${m.id}" ${isRaidLeader(r) ? '' : 'disabled'} class="move-select px-1 py-0.5 rounded bg-obsidian-850 border border-white/10 text-[10px] text-stone-300 outline-none shrink-0 disabled:opacity-45 disabled:cursor-not-allowed">
                   ${[1,2,3,4,5].map(t => `<option value="${t}" ${t === n ? 'selected' : ''}>${t}隊</option>`).join('')}
                   <option value="">移出</option>
                 </select>
@@ -2841,6 +2913,7 @@ function jsonResponse_(obj) {
                     type="text"
                     maxlength="24"
                     data-squad-name-input="${n}"
+                    ${isRaidLeader(r) ? '' : 'disabled'}
                     value="${escapeHtml(sqName)}"
                     title="點擊可直接修改小隊名稱"
                     placeholder="輸入隊伍名稱"
@@ -2856,7 +2929,8 @@ function jsonResponse_(obj) {
                 <button
                   type="button"
                   data-toggle-needs="${n}"
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition ${isSettingsOpen ? 'bg-orange-500/25 text-orange-200 border-orange-500/50' : 'bg-white/5 hover:bg-white/15 text-stone-300 border-white/15'}"
+                  ${isRaidLeader(r) ? '' : 'disabled'}
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition disabled:opacity-45 disabled:cursor-not-allowed ${isSettingsOpen ? 'bg-orange-500/25 text-orange-200 border-orange-500/50' : 'bg-white/5 hover:bg-white/15 text-stone-300 border-white/15'}"
                 >
                   ⚙ 需求技能
                 </button>
@@ -2884,7 +2958,7 @@ function jsonResponse_(obj) {
 
     function autoBalanceSquads() {
       const r = getActiveRaid();
-      if (!r) return;
+      if (!r || !requireLeader(r, '執行智能平衡分隊')) return;
       const mainMembers = (r.members || []).filter(m => m.status === 'main');
       if (mainMembers.length === 0) {
         showToast('目前沒有可分隊的正式隊員。', 'error');
@@ -3113,7 +3187,8 @@ function jsonResponse_(obj) {
         panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
       });
       const r = getActiveRaid();
-      if (tabName === 'loot' && r) { renderLoot(r); refreshIcons(); }
+      if (tabName === 'loot' && r) { renderLoot(r); applyPermissionUI(r); refreshIcons(); }
+      if (tabName === 'squads' && r) { renderSquads(r); applyPermissionUI(r); refreshIcons(); }
       if (tabName === 'export' && r) renderAnnouncement(r);
     }
 
@@ -3134,7 +3209,8 @@ function jsonResponse_(obj) {
         document.getElementById('raid-date-input').value = `${yyyy}-${mm}-${dd}`;
         document.getElementById('raid-time-input').value = '21:00';
         document.getElementById('raid-channel-input').value = 'CH 7';
-        document.getElementById('raid-leader-input').value = '';
+        const curAcct = getCurrentAccount();
+        document.getElementById('raid-leader-input').value = curAcct ? (curAcct.profile && curAcct.profile.ign ? curAcct.profile.ign : curAcct.username) : '';
         document.getElementById('raid-max-input').value = '30';
         document.getElementById('raid-loot-input').value = '競標平分制';
         document.getElementById('raid-status-input').value = 'open';
@@ -3295,9 +3371,12 @@ function jsonResponse_(obj) {
       }
 
       if (mode === 'create') {
+        const creator = getCurrentAccount();
         const newRaid = {
           id: 'raid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title, date, time, channel, leader, maxPlayers, lootRule, status, location, note,
+          title, date, time, channel, leader,
+          ownerUsername: creator ? creator.username : '',
+          maxPlayers, lootRule, status, location, note,
           members: [],
           checklist: makeDefaultChecklist(),
         };
@@ -3320,9 +3399,12 @@ function jsonResponse_(obj) {
               checkedIn: false,
             }));
         }
+        const creator = getCurrentAccount();
         const newRaid = {
           id: 'raid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title, date, time, channel, leader, maxPlayers, lootRule, status, location, note,
+          title, date, time, channel, leader,
+          ownerUsername: creator ? creator.username : '',
+          maxPlayers, lootRule, status, location, note,
           members: clonedMembers,
           squadNames: src && src.squadNames ? JSON.parse(JSON.stringify(src.squadNames)) : {},
           squadNeeds: src && src.squadNeeds ? JSON.parse(JSON.stringify(src.squadNeeds)) : {},
@@ -3573,6 +3655,7 @@ function jsonResponse_(obj) {
       const sel = e.target.closest('.assign-select');
       const r = getActiveRaid();
       if (!sel || !sel.value || !r) return;
+      if (!requireLeader(r, '指派隊員')) { sel.value = ''; return; }
       const targetSquad = parseInt(sel.value, 10);
       const m = (r.members || []).find(x => x.id === sel.dataset.assignId);
       if (!m) return;
@@ -3590,10 +3673,11 @@ function jsonResponse_(obj) {
     document.getElementById('squads-grid').addEventListener('click', (e) => {
       const toggleBtn = e.target.closest('button[data-toggle-needs]');
       if (!toggleBtn) return;
+      const r = getActiveRaid();
+      if (!r || !requireLeader(r, '設定小隊需求技能')) return;
       const n = parseInt(toggleBtn.dataset.toggleNeeds, 10);
       openSquadSettings[n] = !openSquadSettings[n];
-      const r = getActiveRaid();
-      if (r) renderSquads(r);
+      renderSquads(r);
     });
 
     document.getElementById('squads-grid').addEventListener('change', (e) => {
@@ -3601,6 +3685,7 @@ function jsonResponse_(obj) {
       if (nameInput) {
         const r = getActiveRaid();
         if (!r) return;
+        if (!requireLeader(r, '修改小隊隊名')) { renderSquads(r); return; }
         const n = parseInt(nameInput.dataset.squadNameInput, 10);
         if (!r.squadNames) r.squadNames = {};
         const val = nameInput.value.trim();
@@ -3615,6 +3700,7 @@ function jsonResponse_(obj) {
       if (needCb) {
         const r = getActiveRaid();
         if (!r) return;
+        if (!requireLeader(r, '調整需求技能')) { renderSquads(r); return; }
         const n = parseInt(needCb.dataset.squadNeedCb, 10);
         if (!r.squadNeeds) r.squadNeeds = {};
         const current = Array.isArray(r.squadNeeds[n]) ? [...r.squadNeeds[n]] : [...getSquadNeeds(r, n)];
@@ -3635,6 +3721,7 @@ function jsonResponse_(obj) {
       const sel = e.target.closest('.move-select');
       const r = getActiveRaid();
       if (!sel || !r) return;
+      if (!requireLeader(r, '移動隊員')) { renderSquads(r); return; }
       const m = (r.members || []).find(x => x.id === sel.dataset.moveId);
       if (!m) return;
       if (!sel.value) {
@@ -3659,7 +3746,7 @@ function jsonResponse_(obj) {
     document.getElementById('btn-auto-balance').addEventListener('click', autoBalanceSquads);
     document.getElementById('btn-clear-squads').addEventListener('click', () => {
       const r = getActiveRaid();
-      if (!r) return;
+      if (!r || !requireLeader(r, '清空小隊編組')) return;
       openConfirm('清空小隊編組', '確定要將本團所有小隊清空，退回待分配名單嗎？', () => {
         (r.members || []).forEach(m => { m.squad = null; });
         saveState();
@@ -3797,7 +3884,7 @@ function jsonResponse_(obj) {
       closeAuthModal();
       document.getElementById('auth-login-form').reset();
       showToast(`歡迎回來，${acct.username}！`, 'success');
-      if (currentView === 'detail') applyProfileToSignupForm(true);
+      if (currentView === 'detail') { renderDetail(); applyProfileToSignupForm(true); }
     });
 
     document.getElementById('auth-register-form').addEventListener('submit', async (e) => {
@@ -3837,6 +3924,7 @@ function jsonResponse_(obj) {
       saveSessionUser('');
       updateAuthUI();
       closeProfileModal();
+      if (currentView === 'detail') renderDetail();
       showToast('已登出帳號。', 'info');
     });
 
@@ -3883,7 +3971,7 @@ function jsonResponse_(obj) {
     document.getElementById('loot-item-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const r = getActiveRaid();
-      if (!r) return;
+      if (!r || !requireLeader(r, '新增掉寶紀錄')) return;
       const loot = ensureLootObj(r);
       const name = document.getElementById('loot-item-name').value.trim();
       const winner = document.getElementById('loot-item-winner').value.trim();
@@ -3901,7 +3989,7 @@ function jsonResponse_(obj) {
     document.getElementById('loot-items-tbody').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-del-loot-item]');
       const r = getActiveRaid();
-      if (!btn || !r) return;
+      if (!btn || !r || !requireLeader(r, '刪除掉寶紀錄')) return;
       const loot = ensureLootObj(r);
       loot.items = loot.items.filter(it => it.id !== btn.dataset.delLootItem);
       saveState();
@@ -3912,7 +4000,7 @@ function jsonResponse_(obj) {
     document.getElementById('loot-expense-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const r = getActiveRaid();
-      if (!r) return;
+      if (!r || !requireLeader(r, '新增成本扣除')) return;
       const loot = ensureLootObj(r);
       const name = document.getElementById('loot-exp-name').value.trim();
       const currency = document.getElementById('loot-exp-currency').value === 'twd' ? 'twd' : 'meso';
@@ -3929,7 +4017,7 @@ function jsonResponse_(obj) {
     document.getElementById('loot-expenses-list').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-del-loot-exp]');
       const r = getActiveRaid();
-      if (!btn || !r) return;
+      if (!btn || !r || !requireLeader(r, '刪除成本扣除')) return;
       const loot = ensureLootObj(r);
       loot.expenses = loot.expenses.filter(ex => ex.id !== btn.dataset.delLootExp);
       saveState();
@@ -3941,6 +4029,7 @@ function jsonResponse_(obj) {
       document.getElementById(id).addEventListener('change', () => {
         const r = getActiveRaid();
         if (!r) return;
+        if (!requireLeader(r, '調整分紅規則')) { renderLoot(r); return; }
         const loot = ensureLootObj(r);
         loot.splitMode = document.getElementById('loot-split-mode').value;
         loot.taxRate = Math.min(50, Math.max(0, parseInt(document.getElementById('loot-tax-rate').value, 10) || 0));
@@ -3954,6 +4043,12 @@ function jsonResponse_(obj) {
 
     document.getElementById('btn-copy-loot-report').addEventListener('click', () => {
       copyText(document.getElementById('loot-report-preview').value);
+    });
+
+    ['squad-perm-banner', 'loot-perm-banner'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.closest('button[data-quick-login]')) openAuthModal('login');
+      });
     });
 
     // Init -> start at Lobby
