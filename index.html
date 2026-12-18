@@ -159,6 +159,15 @@
               <i data-lucide="plus-circle" class="w-5 h-5"></i> 開新炎魔團
             </button>
             <button
+              id="btn-open-profile-lobby"
+              type="button"
+              class="hidden inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 transition"
+            >
+              <i data-lucide="shield-user" class="w-4 h-4"></i>
+              <span>個人角色</span>
+              <span id="profile-badge-lobby" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-obsidian-950 leading-none">0</span>
+            </button>
+            <button
               id="btn-open-auth-lobby"
               type="button"
               class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition"
@@ -278,6 +287,15 @@
           <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回開團大廳
         </button>
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-open-profile-detail"
+            type="button"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 transition"
+          >
+            <i data-lucide="shield-user" class="w-3.5 h-3.5"></i>
+            <span>個人角色</span>
+            <span id="profile-badge-detail" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-obsidian-950 leading-none">0</span>
+          </button>
           <button
             id="btn-open-auth-detail"
             type="button"
@@ -1148,6 +1166,92 @@
     </footer>
   </div>
 
+    <!-- ==================== VIEW 3: PERSONAL CHARACTER PAGE ==================== -->
+    <div id="view-profile" class="hidden space-y-5 animate-fade">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button
+          id="btn-profile-back-lobby"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回開團大廳
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-profile-edit"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition"
+          >
+            <i data-lucide="settings" class="w-4 h-4"></i> 編輯角色資料
+          </button>
+          <button
+            id="btn-profile-logout"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-500/35 transition"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i> 登出
+          </button>
+        </div>
+      </div>
+
+      <!-- Character Card -->
+      <header class="glass-card rounded-2xl p-5 sm:p-6 border border-emerald-500/30 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">煙雨閣・個人角色頁面</span>
+              <span id="pp-username-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-stone-200 border border-white/15"></span>
+            </div>
+            <h1 id="pp-char-title" class="text-2xl sm:text-3xl font-black text-white tracking-tight truncate">我的角色</h1>
+            <p id="pp-char-meta" class="text-xs sm:text-sm text-stone-300"></p>
+          </div>
+          <div id="pp-char-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="pp-no-ign-banner" class="hidden rounded-xl px-4 py-3 text-xs bg-amber-950/40 border border-amber-500/35 text-amber-200 flex flex-wrap items-center justify-between gap-2">
+          <span>尚未綁定角色 ID，設定後系統才會自動比對你過往參加過的場次與未領取寶物！</span>
+          <button id="btn-pp-setup-ign" type="button" class="px-3 py-1.5 rounded-lg font-bold bg-amber-500 hover:bg-amber-400 text-obsidian-950 transition">立即設定角色 ID</button>
+        </div>
+      </header>
+
+      <!-- KPI Summary -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card rounded-xl p-3.5 sm:p-4">
+          <p class="text-xs text-stone-400">過往參加場次</p>
+          <p id="pp-stat-raids" class="mt-1 text-xl sm:text-2xl font-extrabold text-white font-mono">0</p>
+          <p class="text-[11px] text-stone-400 mt-0.5">含招募中與已結團</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 sm:p-4 border border-amber-500/30 bg-amber-950/15">
+          <p class="text-xs text-amber-200/90">尚有未領取場次</p>
+          <p id="pp-stat-unclaimed-raids" class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-300 font-mono">0</p>
+          <p id="pp-stat-unclaimed-items" class="text-[11px] text-amber-200/75 mt-0.5">共 0 項已售出寶物待領</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 sm:p-4">
+          <p class="text-xs text-stone-400">未領取合計（楓幣）</p>
+          <p id="pp-stat-meso" class="mt-1 text-lg sm:text-xl font-extrabold text-amber-300 font-mono">0 楓幣</p>
+        </div>
+        <div class="glass-card rounded-xl p-3.5 sm:p-4">
+          <p class="text-xs text-stone-400">未領取合計（台幣）</p>
+          <p id="pp-stat-twd" class="mt-1 text-lg sm:text-xl font-extrabold text-teal-200 font-mono">NT$ 0</p>
+        </div>
+      </div>
+
+      <!-- History List -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-amber-400"></i> 過往參團與未領取寶物紀錄
+          </h2>
+          <div class="flex gap-1.5 text-xs">
+            <button type="button" data-pp-filter="all" class="pp-filter-btn px-3 py-1 rounded-lg font-bold bg-orange-600 text-white transition">全部場次</button>
+            <button type="button" data-pp-filter="unclaimed" class="pp-filter-btn px-3 py-1 rounded-lg font-semibold bg-white/10 hover:bg-white/20 text-stone-200 transition">僅看未領取</button>
+          </div>
+        </div>
+        <div id="pp-raids-list" class="space-y-3"></div>
+        <div id="pp-raids-empty" class="hidden py-10 text-center text-xs sm:text-sm text-stone-500">目前找不到與此角色 ID 相符的參團紀錄。</div>
+      </section>
+    </div>
+
   <!-- Modal: Create / Edit Expedition -->
   <div id="modal-raid" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 border border-orange-500/30 shadow-2xl max-h-[92vh] overflow-y-auto scrollbar-thin">
@@ -1322,7 +1426,7 @@
           <li>點右上角「<strong>部署 → 新增部署作業</strong>」，類型選「<strong>網頁應用程式</strong>」，執行身分選「我」，誰可以存取選「<strong>所有人</strong>」，部署完成後複製 <code>/exec</code> 網址貼回上方即可！</li>
         </ol>
         <div class="flex items-center justify-between pt-2">
-          <span class="text-[11px] text-stone-400">後端程式碼（內建 LockService 防 30 人同時報名互相覆蓋）</span>
+          <span class="text-[11px] text-stone-400">後端程式碼（內建 LockService 防覆蓋，並自動同步「帳號角色資料」分頁・密碼以 SHA-256 雜湊儲存）</span>
           <button id="btn-copy-gas-code" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-600 hover:bg-orange-500 text-white transition">
             <i data-lucide="copy" class="w-3 h-3"></i> 複製 Code.gs
           </button>
@@ -1351,6 +1455,7 @@ function doPost(e) {
     var sheet = getDataSheet_();
     sheet.getRange('A1').setValue(record);
     sheet.getRange('A2').setValue('最後更新：' + updatedAt);
+    syncAccountsSheet_(payload.data.accounts || {}, updatedAt);
     return jsonResponse_({ ok: true, updatedAt: updatedAt });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
@@ -1366,6 +1471,46 @@ function getDataSheet_() {
     sheet = ss.insertSheet('ZakumData');
   }
   return sheet;
+}
+
+function syncAccountsSheet_(accounts, updatedAt) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('帳號角色資料');
+  if (!sheet) {
+    sheet = ss.insertSheet('帳號角色資料');
+  }
+  var headers = [
+    '帳號', '密碼雜湊(SHA-256)', 'Salt', '角色ID', '職業', '等級',
+    '定位', '表攻', 'HP', '前置任務', '支援技能', '物資準備',
+    '關鍵職責', '預設備註', '建立時間', '最後同步時間'
+  ];
+  var keys = Object.keys(accounts || {}).sort();
+  var rows = [headers];
+  for (var i = 0; i < keys.length; i++) {
+    var a = accounts[keys[i]] || {};
+    var p = a.profile || {};
+    rows.push([
+      a.username || keys[i],
+      a.hash || '',
+      a.salt || '',
+      p.ign || '',
+      p.job || '',
+      p.level || '',
+      p.role || '',
+      p.atk || '',
+      p.hp || '',
+      p.prequest || '',
+      Array.isArray(p.skills) ? p.skills.join('、') : '',
+      Array.isArray(p.supplies) ? p.supplies.join('、') : '',
+      Array.isArray(p.duties) ? p.duties.join('、') : '',
+      p.note || '',
+      a.createdAt || '',
+      updatedAt || ''
+    ]);
+  }
+  sheet.clearContents();
+  sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+  sheet.setFrozenRows(1);
 }
 
 function jsonResponse_(obj) {
@@ -1881,6 +2026,9 @@ function jsonResponse_(obj) {
           if (currentView === 'detail') {
             if (!getActiveRaid()) openLobby();
             else renderDetail();
+          } else if (currentView === 'profile') {
+            if (!getCurrentAccount()) openLobby();
+            else { renderProfilePage(); refreshIcons(); }
           } else {
             renderLobby();
             refreshIcons();
@@ -2050,12 +2198,80 @@ function jsonResponse_(obj) {
       return accts[currentUser.toLowerCase()] || null;
     }
 
+    function collectAccountHistory(acct) {
+      const ign = acct && acct.profile && acct.profile.ign ? acct.profile.ign.trim().toLowerCase() : '';
+      if (!ign) return { entries: [], unclaimedRaids: 0, unclaimedItems: 0, totalUnclaimedMeso: 0, totalUnclaimedTwd: 0 };
+
+      const entries = [];
+      let unclaimedRaids = 0;
+      let unclaimedItems = 0;
+      let totalUnclaimedMeso = 0;
+      let totalUnclaimedTwd = 0;
+
+      const sortedRaids = [...(state.expeditions || [])].sort((a, b) => {
+        const ka = `${a.date || ''} ${a.time || ''}`;
+        const kb = `${b.date || ''} ${b.time || ''}`;
+        return kb.localeCompare(ka);
+      });
+
+      sortedRaids.forEach(r => {
+        const member = (r.members || []).find(m => (m.ign || '').trim().toLowerCase() === ign);
+        if (!member) return;
+        const loot = ensureLootObj(r);
+        if (!loot.receipts || typeof loot.receipts !== 'object') loot.receipts = {};
+        const calc = calcLootBreakdown(r, loot);
+        const shareEntry = calc.memberList.find(x => x.member.id === member.id) || null;
+        const receipt = loot.receipts[member.id] || { claimed: false, note: '', time: '' };
+
+        const mySoldItems = shareEntry
+          ? shareEntry.items.map(si => {
+              const raw = loot.items.find(it => it.id === si.id);
+              return { ...si, price: raw ? Number(raw.price) || 0 : 0, winner: raw ? raw.winner || '' : '' };
+            })
+          : [];
+
+        const myUnsoldItems = loot.items
+          .filter(it => it && it.sold === false && getItemSplitMembers(r, it).some(m => m.id === member.id))
+          .map(it => ({
+            id: it.id,
+            name: it.name,
+            currency: it.currency === 'twd' ? 'twd' : 'meso',
+            price: Number(it.price) || 0,
+            winner: it.winner || '',
+          }));
+
+        const mesoDue = shareEntry ? shareEntry.meso : 0;
+        const twdDue = shareEntry ? shareEntry.twd : 0;
+        const hasDue = mesoDue > 0 || twdDue > 0 || mySoldItems.length > 0;
+        const isUnclaimed = hasDue && !receipt.claimed;
+
+        if (isUnclaimed) {
+          unclaimedRaids += 1;
+          unclaimedItems += mySoldItems.length;
+          totalUnclaimedMeso += mesoDue;
+          totalUnclaimedTwd += twdDue;
+        }
+
+        entries.push({
+          raid: r, member, shareEntry, receipt,
+          mySoldItems, myUnsoldItems,
+          mesoDue, twdDue, hasDue, isUnclaimed,
+        });
+      });
+
+      return { entries, unclaimedRaids, unclaimedItems, totalUnclaimedMeso, totalUnclaimedTwd };
+    }
+
     function updateAuthUI() {
       const acct = getCurrentAccount();
       const lobbyLbl = document.getElementById('auth-label-lobby');
       const detailLbl = document.getElementById('auth-label-detail');
       const fillBtn = document.getElementById('btn-fill-my-profile');
       const syncRow = document.getElementById('sync-profile-row');
+      const profBtnLobby = document.getElementById('btn-open-profile-lobby');
+      const profBtnDetail = document.getElementById('btn-open-profile-detail');
+      const badgeLobby = document.getElementById('profile-badge-lobby');
+      const badgeDetail = document.getElementById('profile-badge-detail');
 
       if (acct) {
         const display = acct.profile && acct.profile.ign ? `${acct.username} (${acct.profile.ign})` : acct.username;
@@ -2063,11 +2279,28 @@ function jsonResponse_(obj) {
         if (detailLbl) detailLbl.textContent = display;
         if (fillBtn) fillBtn.classList.remove('hidden');
         if (syncRow) { syncRow.classList.remove('hidden'); syncRow.classList.add('flex'); }
+        if (profBtnLobby) profBtnLobby.classList.remove('hidden');
+        if (profBtnDetail) profBtnDetail.classList.remove('hidden');
+
+        const summary = collectAccountHistory(acct);
+        [badgeLobby, badgeDetail].forEach(b => {
+          if (!b) return;
+          if (summary.unclaimedRaids > 0) {
+            b.textContent = summary.unclaimedRaids;
+            b.classList.remove('hidden');
+          } else {
+            b.classList.add('hidden');
+          }
+        });
       } else {
         if (lobbyLbl) lobbyLbl.textContent = '登入 / 註冊';
         if (detailLbl) detailLbl.textContent = '登入 / 註冊';
         if (fillBtn) fillBtn.classList.add('hidden');
         if (syncRow) { syncRow.classList.add('hidden'); syncRow.classList.remove('flex'); }
+        if (profBtnLobby) profBtnLobby.classList.add('hidden');
+        if (profBtnDetail) profBtnDetail.classList.add('hidden');
+        if (badgeLobby) badgeLobby.classList.add('hidden');
+        if (badgeDetail) badgeDetail.classList.add('hidden');
       }
     }
 
@@ -2274,6 +2507,7 @@ function jsonResponse_(obj) {
       resetSignupForm();
       document.getElementById('view-lobby').classList.remove('hidden');
       document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-profile').classList.add('hidden');
       renderLobby();
       refreshIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2289,12 +2523,162 @@ function jsonResponse_(obj) {
       document.getElementById('search-input').value = '';
       resetSignupForm();
       document.getElementById('view-lobby').classList.add('hidden');
+      document.getElementById('view-profile').classList.add('hidden');
       document.getElementById('view-detail').classList.remove('hidden');
       switchTab('roster');
       renderDetail();
       if (getCurrentAccount()) applyProfileToSignupForm(true);
       refreshIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let profilePageFilter = 'all';
+
+    function openProfilePage() {
+      const acct = getCurrentAccount();
+      if (!acct) {
+        openAuthModal('login');
+        return;
+      }
+      currentView = 'profile';
+      activeRaidId = null;
+      document.getElementById('view-lobby').classList.add('hidden');
+      document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-profile').classList.remove('hidden');
+      renderProfilePage();
+      refreshIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProfilePage() {
+      const acct = getCurrentAccount();
+      if (!acct) { openLobby(); return; }
+      const p = acct.profile || {};
+      const hasIgn = !!(p.ign && p.ign.trim());
+
+      document.getElementById('pp-username-badge').textContent = `帳號：${acct.username}`;
+      document.getElementById('pp-char-title').textContent = hasIgn ? p.ign : `${acct.username}（尚未設定角色 ID）`;
+      document.getElementById('pp-char-meta').textContent = hasIgn
+        ? `${p.job || '未設定職業'}・Lv.${p.level || 100}・${p.role || '主力輸出'}${p.atk ? `・表攻 ${p.atk}` : ''}${p.hp ? `・HP ${p.hp}` : ''}${p.prequest ? `・前置：${p.prequest}` : ''}`
+        : '請先設定遊戲內角色 ID，即可自動彙整所有參團紀錄與未領取寶物金額。';
+      document.getElementById('pp-no-ign-banner').classList.toggle('hidden', hasIgn);
+
+      const tags = [];
+      (p.skills || []).forEach(s => tags.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-200 border border-sky-500/30">${escapeHtml(s)}</span>`));
+      (p.supplies || []).forEach(s => tags.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">${escapeHtml(s)}</span>`));
+      (p.duties || []).forEach(s => tags.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-200 border border-amber-500/30">${escapeHtml(s)}</span>`));
+      document.getElementById('pp-char-tags').innerHTML = tags.join('');
+
+      const summary = collectAccountHistory(acct);
+      document.getElementById('pp-stat-raids').textContent = `${summary.entries.length} 場`;
+      document.getElementById('pp-stat-unclaimed-raids').textContent = `${summary.unclaimedRaids} 場`;
+      document.getElementById('pp-stat-unclaimed-items').textContent = `共 ${summary.unclaimedItems} 項已售出寶物待領`;
+      document.getElementById('pp-stat-meso').textContent = `${fmtMeso(summary.totalUnclaimedMeso)} 楓幣`;
+      document.getElementById('pp-stat-twd').textContent = `NT$ ${fmtMeso(summary.totalUnclaimedTwd)}`;
+
+      document.querySelectorAll('.pp-filter-btn').forEach(btn => {
+        const active = btn.dataset.ppFilter === profilePageFilter;
+        btn.className = `pp-filter-btn px-3 py-1 rounded-lg transition ${active ? 'font-bold bg-orange-600 text-white' : 'font-semibold bg-white/10 hover:bg-white/20 text-stone-200'}`;
+      });
+
+      const listEl = document.getElementById('pp-raids-list');
+      const emptyEl = document.getElementById('pp-raids-empty');
+      const shown = profilePageFilter === 'unclaimed'
+        ? summary.entries.filter(e => e.isUnclaimed)
+        : summary.entries;
+
+      if (shown.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.textContent = !hasIgn
+          ? '請先點擊上方「立即設定角色 ID」以查看過往參團紀錄。'
+          : profilePageFilter === 'unclaimed'
+            ? '太棒了！你目前沒有任何未領取的已售出寶物。'
+            : '目前找不到與此角色 ID 相符的參團紀錄。';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = shown.map(e => {
+        const r = e.raid;
+        const statusBadge = e.isUnclaimed
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">⏳ 有未領取寶物</span>'
+          : e.hasDue && e.receipt.claimed
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✔ 已領收${e.receipt.time ? `（${escapeHtml(e.receipt.time)}）` : ''}</span>`
+            : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-stone-300 border border-white/15">無待領分紅</span>';
+
+        const memberStatus = e.member.status === 'main'
+          ? (e.member.checkedIn ? '正式・已報到' : '正式')
+          : '候補';
+
+        const soldRows = e.mySoldItems.map(it => {
+          const badge = it.currency === 'twd'
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/35 text-[10px] font-bold">台幣</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
+          const claimTag = e.receipt.claimed
+            ? '<span class="text-[10px] text-emerald-300 font-bold">已領</span>'
+            : '<span class="text-[10px] text-amber-300 font-bold">未領取</span>';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-obsidian-950/90 border ${e.receipt.claimed ? 'border-emerald-500/15' : 'border-amber-500/25'} text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-white truncate">${escapeHtml(it.name)} ${claimTag}</div>
+                <div class="text-[10px] text-stone-400">售價 ${fmtCurrency(it.price, it.currency)}${it.winner ? `・買家：${escapeHtml(it.winner)}` : ''}</div>
+              </div>
+              <div class="text-right shrink-0 flex items-center gap-2">
+                ${badge}
+                <span class="font-mono font-bold ${it.currency === 'twd' ? 'text-teal-200' : 'text-amber-300'}">${fmtCurrency(it.share, it.currency)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const unsoldNote = e.myUnsoldItems.length > 0
+          ? `<div class="text-[11px] text-stone-400 pt-1">另有 ${e.myUnsoldItems.length} 項未售出寶物（暫不計入待領）：${e.myUnsoldItems.map(it => `${escapeHtml(it.name)}（${fmtCurrency(it.price, it.currency)}）`).join('、')}</div>`
+          : '';
+
+        const expNote = e.shareEntry && (e.shareEntry.mesoExpShare > 0 || e.shareEntry.twdExpShare > 0)
+          ? `<div class="text-[11px] text-rose-300/90">扣除公費／成本分攤：${e.shareEntry.mesoExpShare > 0 ? `-${fmtMeso(e.shareEntry.mesoExpShare)} 楓幣` : ''}${e.shareEntry.mesoExpShare > 0 && e.shareEntry.twdExpShare > 0 ? ' ／ ' : ''}${e.shareEntry.twdExpShare > 0 ? `-NT$ ${fmtMeso(e.shareEntry.twdExpShare)}` : ''}</div>`
+          : '';
+
+        const netSummary = e.hasDue
+          ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+               <span class="text-stone-300">${e.isUnclaimed ? '此團未領取淨額' : '此團已領收淨額'}${e.receipt.note ? `（備註：${escapeHtml(e.receipt.note)}）` : ''}</span>
+               <span class="font-mono font-extrabold space-x-2">
+                 <span class="text-amber-300">${fmtMeso(e.mesoDue)} 楓幣</span>
+                 <span class="text-teal-200">NT$ ${fmtMeso(e.twdDue)}</span>
+               </span>
+             </div>`
+          : '';
+
+        return `
+          <article class="rounded-2xl p-4 bg-obsidian-950/75 border ${e.isUnclaimed ? 'border-amber-500/35' : 'border-white/10'} space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-white">${escapeHtml(r.title)}</h3>
+                  ${statusBadge}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-stone-300">${memberStatus}</span>
+                </div>
+                <p class="text-[11px] text-stone-400">
+                  ${escapeHtml(formatDateTimeDisplay(r.date, r.time))}・${escapeHtml(r.channel)}・團長：${escapeHtml(r.leader)}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-pp-open-raid="${r.id}"
+                data-pp-open-tab="${e.hasDue ? 'receipt' : 'roster'}"
+                class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-orange-600 text-white border border-white/15 transition"
+              >
+                ${e.isUnclaimed ? '查看領收頁' : '進入此團'} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            ${soldRows ? `<div class="space-y-1.5">${soldRows}</div>` : '<div class="text-xs text-stone-500">本團目前尚未有分配給你的已售出寶物。</div>'}
+            ${expNote}
+            ${unsoldNote}
+            ${netSummary}
+          </article>
+        `;
+      }).join('');
     }
 
     function refreshIcons() {
@@ -4259,6 +4643,32 @@ function jsonResponse_(obj) {
     // Auth & Profile Event Listeners
     document.getElementById('btn-open-auth-lobby').addEventListener('click', () => openAuthModal('login'));
     document.getElementById('btn-open-auth-detail').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('btn-open-profile-lobby').addEventListener('click', openProfilePage);
+    document.getElementById('btn-open-profile-detail').addEventListener('click', openProfilePage);
+    document.getElementById('btn-profile-back-lobby').addEventListener('click', openLobby);
+    document.getElementById('btn-profile-edit').addEventListener('click', openProfileModal);
+    document.getElementById('btn-pp-setup-ign').addEventListener('click', openProfileModal);
+    document.getElementById('btn-profile-logout').addEventListener('click', () => {
+      saveSessionUser('');
+      updateAuthUI();
+      openLobby();
+      showToast('已登出帳號。', 'info');
+    });
+    document.querySelectorAll('.pp-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        profilePageFilter = btn.dataset.ppFilter;
+        renderProfilePage();
+        refreshIcons();
+      });
+    });
+    document.getElementById('pp-raids-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pp-open-raid]');
+      if (!btn) return;
+      const raidId = btn.dataset.ppOpenRaid;
+      const tab = btn.dataset.ppOpenTab || 'roster';
+      enterRaid(raidId);
+      if (tab !== 'roster') switchTab(tab);
+    });
     document.getElementById('btn-fill-my-profile').addEventListener('click', () => applyProfileToSignupForm(false));
     document.getElementById('btn-close-auth-modal').addEventListener('click', closeAuthModal);
     document.getElementById('modal-auth').addEventListener('click', (e) => { if (e.target.id === 'modal-auth') closeAuthModal(); });
@@ -4326,6 +4736,7 @@ function jsonResponse_(obj) {
       updateAuthUI();
       closeProfileModal();
       if (currentView === 'detail') renderDetail();
+      else if (currentView === 'profile') openLobby();
       showToast('已登出帳號。', 'info');
     });
 
@@ -4365,6 +4776,7 @@ function jsonResponse_(obj) {
       updateAuthUI();
       closeProfileModal();
       if (currentView === 'detail') applyProfileToSignupForm(true);
+      else if (currentView === 'profile') { renderProfilePage(); refreshIcons(); }
       showToast('已儲存你的預設角色資料！之後報名可一鍵帶入。', 'success');
     });
 
