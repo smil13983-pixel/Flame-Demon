@@ -462,6 +462,13 @@
         </button>
         <button
           type="button"
+          data-tab="loot"
+          class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-white/10"
+        >
+          <i data-lucide="coins" class="w-4 h-4"></i> 寶物分贓結算
+        </button>
+        <button
+          type="button"
           data-tab="export"
           class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-white/10"
         >
@@ -830,6 +837,161 @@
       </section>
 
       <!-- TAB 3: Checklist & Export -->
+      <!-- TAB: Loot Split & Settlement (per expedition) -->
+      <section id="tab-loot" class="tab-panel hidden animate-fade space-y-4">
+        <!-- Loot Summary KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">掉寶拍賣總額</p>
+            <p id="loot-stat-income" class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-300 font-mono">0</p>
+            <p class="text-[11px] text-stone-400 mt-0.5"><span id="loot-stat-item-count">0</span> 筆掉寶收入</p>
+          </div>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">扣除成本／公費</p>
+            <p id="loot-stat-deduct" class="mt-1 text-xl sm:text-2xl font-extrabold text-rose-300 font-mono">0</p>
+            <p id="loot-stat-deduct-detail" class="text-[11px] text-stone-400 mt-0.5">成本 0・公費 0</p>
+          </div>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">可分配淨額</p>
+            <p id="loot-stat-net" class="mt-1 text-xl sm:text-2xl font-extrabold text-sky-300 font-mono">0</p>
+            <p id="loot-stat-count" class="text-[11px] text-stone-400 mt-0.5">分紅人數：0 人</p>
+          </div>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4 border border-emerald-500/35 bg-emerald-950/20">
+            <p class="text-xs text-emerald-200/90 font-semibold">每人實領楓幣</p>
+            <p id="loot-stat-per-person" class="mt-1 text-xl sm:text-2xl font-black text-emerald-300 font-mono">0</p>
+            <p id="loot-stat-remainder" class="text-[11px] text-emerald-200/70 mt-0.5">餘數：0 楓幣</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Left: Add Drop Item + Drop Log -->
+          <div class="xl:col-span-7 space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="gem" class="w-5 h-5 text-amber-400"></i> 登記本團掉寶／收入
+                </h2>
+                <div class="flex flex-wrap gap-1.5 text-[10px]">
+                  <button type="button" data-loot-preset="炎魔頭盔" class="loot-preset-btn px-2 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30">+ 炎魔頭盔</button>
+                  <button type="button" data-loot-preset="買家頭盔款" class="loot-preset-btn px-2 py-0.5 rounded-md bg-yellow-500/15 hover:bg-yellow-500/30 text-yellow-200 border border-yellow-500/30">+ 買家頭盔款</button>
+                  <button type="button" data-loot-preset="強化捲軸" class="loot-preset-btn px-2 py-0.5 rounded-md bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-500/30">+ 捲軸</button>
+                  <button type="button" data-loot-preset="水晶／礦石" class="loot-preset-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15">+ 雜物</button>
+                </div>
+              </div>
+
+              <form id="loot-item-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-4">
+                  <label class="block text-[11px] text-stone-300 mb-1">寶物名稱 <span class="text-rose-400">*</span></label>
+                  <input id="loot-item-name" type="text" required maxlength="30" placeholder="例：炎魔頭盔（素質）" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white outline-none" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-stone-300 mb-1">得標／買家 ID</label>
+                  <input id="loot-item-winner" type="text" maxlength="24" placeholder="例：新手買頭仔" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white outline-none" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label class="block text-[11px] text-stone-300 mb-1">金額（楓幣）<span class="text-rose-400">*</span></label>
+                  <input id="loot-item-price" type="number" min="0" required placeholder="例：35000000" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white font-mono outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white transition">新增</button>
+                </div>
+              </form>
+
+              <div class="overflow-x-auto scrollbar-thin rounded-xl border border-white/10">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="bg-obsidian-950/90 text-stone-400 text-[11px] border-b border-white/10">
+                    <tr>
+                      <th class="py-2 px-3">寶物名稱</th>
+                      <th class="py-2 px-3">得標／買家</th>
+                      <th class="py-2 px-3 text-right">金額（楓幣）</th>
+                      <th class="py-2 px-3 text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="loot-items-tbody" class="divide-y divide-white/5 bg-obsidian-900/40"></tbody>
+                </table>
+              </div>
+              <div id="loot-items-empty" class="hidden py-6 text-center text-xs text-stone-500">本團尚未登記掉寶紀錄，請從上方新增。</div>
+            </div>
+
+            <!-- Expenses Box -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="receipt" class="w-4 h-4 text-rose-400"></i> 扣除成本／公費明細
+                </h3>
+                <div class="flex flex-wrap gap-1.5 text-[10px]">
+                  <button type="button" data-exp-preset="火焰之眼" class="exp-preset-btn px-2 py-0.5 rounded-md bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30">+ 火焰之眼</button>
+                  <button type="button" data-exp-preset="水錢補貼" class="exp-preset-btn px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15">+ 水錢補貼</button>
+                </div>
+              </div>
+              <form id="loot-expense-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                <div class="sm:col-span-6">
+                  <input id="loot-exp-name" type="text" required maxlength="30" placeholder="成本項目（例：火焰之眼 ×2）" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-rose-500 text-xs sm:text-sm text-white outline-none" />
+                </div>
+                <div class="sm:col-span-4">
+                  <input id="loot-exp-amount" type="number" min="0" required placeholder="扣除金額" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-rose-500 text-xs sm:text-sm text-white font-mono outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-rose-600/80 hover:bg-rose-500 text-white transition">新增</button>
+                </div>
+              </form>
+              <div id="loot-expenses-list" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Right: Split Rules + Eligible Recipients + Copy Report -->
+          <div class="xl:col-span-5 space-y-4">
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <h3 class="text-base font-bold text-white flex items-center gap-2 border-b border-white/10 pb-2.5">
+                <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i> 分紅規則設定
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-stone-300 mb-1">分紅人數計算方式</label>
+                  <select id="loot-split-mode" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 text-xs sm:text-sm text-white outline-none">
+                    <option value="checked">只分給「已報到」正式隊員</option>
+                    <option value="main">分給全體「正式隊員」</option>
+                    <option value="custom">手動指定人數</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-stone-300 mb-1">公會公費抽成 (%)</label>
+                  <input id="loot-tax-rate" type="number" min="0" max="50" step="1" value="0" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 text-xs sm:text-sm text-white font-mono outline-none" />
+                </div>
+              </div>
+              <div id="loot-custom-count-row" class="hidden">
+                <label class="block text-xs text-stone-300 mb-1">手動輸入分紅人數</label>
+                <input id="loot-custom-count" type="number" min="1" max="50" value="12" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 text-xs sm:text-sm text-white font-mono outline-none" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-stone-200 cursor-pointer">
+                <input id="loot-exclude-buyers" type="checkbox" checked class="accent-emerald-500 rounded" />
+                <span>排除定位為「買家老闆」的成員不參與平分</span>
+              </label>
+
+              <div class="rounded-xl bg-obsidian-950/90 border border-white/10 p-3 space-y-1.5">
+                <div class="text-[11px] font-semibold text-stone-300 flex justify-between">
+                  <span>符合分紅資格名單</span>
+                  <span id="loot-eligible-count" class="text-emerald-300">0 人</span>
+                </div>
+                <div id="loot-eligible-tags" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto scrollbar-thin"></div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-4 h-4 text-orange-400"></i> 本團分贓結算單（Discord／LINE）
+                </h3>
+                <button id="btn-copy-loot-report" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製
+                </button>
+              </div>
+              <textarea id="loot-report-preview" readonly rows="12" class="w-full p-3 rounded-xl bg-obsidian-950 border border-white/10 text-xs font-mono leading-relaxed text-stone-200 outline-none scrollbar-thin"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-export" class="tab-panel hidden animate-fade grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-5 space-y-4">
           <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
@@ -2117,6 +2279,147 @@ function jsonResponse_(obj) {
     }
 
     /* ---------------- RENDER DETAIL ---------------- */
+    function ensureLootObj(r) {
+      if (!r.loot || typeof r.loot !== 'object') {
+        r.loot = {
+          items: r.id === 'raid_sample_1'
+            ? [
+                { id: 'li_1', name: '炎魔頭盔（素質佳）', winner: '新手買頭仔', price: 35000000 },
+                { id: 'li_2', name: '雙手劍攻擊捲軸 60%', winner: '狂龍破陣', price: 4500000 },
+              ]
+            : [],
+          expenses: r.id === 'raid_sample_1'
+            ? [{ id: 'le_1', name: '火焰之眼 ×2 補貼', amount: 1500000 }]
+            : [],
+          splitMode: 'main',
+          excludeBuyers: true,
+          customCount: 12,
+          taxRate: 0,
+        };
+      }
+      if (!Array.isArray(r.loot.items)) r.loot.items = [];
+      if (!Array.isArray(r.loot.expenses)) r.loot.expenses = [];
+      return r.loot;
+    }
+
+    function fmtMeso(num) {
+      return Number(num || 0).toLocaleString('zh-TW');
+    }
+
+    function getLootEligibleMembers(r, loot) {
+      const members = r.members || [];
+      let base = loot.splitMode === 'checked'
+        ? members.filter(m => m.status === 'main' && m.checkedIn)
+        : members.filter(m => m.status === 'main');
+      if (loot.excludeBuyers) {
+        base = base.filter(m => m.role !== '買家老闆');
+      }
+      return base;
+    }
+
+    function renderLoot(r) {
+      const loot = ensureLootObj(r);
+      const totalIncome = loot.items.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const totalExpenses = loot.expenses.reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
+      const guildFund = Math.floor(totalIncome * (taxRate / 100));
+      const netPool = Math.max(0, totalIncome - totalExpenses - guildFund);
+
+      const eligible = getLootEligibleMembers(r, loot);
+      const splitCount = loot.splitMode === 'custom'
+        ? Math.max(1, parseInt(loot.customCount, 10) || 1)
+        : eligible.length;
+      const perPerson = splitCount > 0 ? Math.floor(netPool / splitCount) : 0;
+      const remainder = splitCount > 0 ? netPool - (perPerson * splitCount) : 0;
+
+      document.getElementById('loot-stat-income').textContent = fmtMeso(totalIncome);
+      document.getElementById('loot-stat-item-count').textContent = loot.items.length;
+      document.getElementById('loot-stat-deduct').textContent = fmtMeso(totalExpenses + guildFund);
+      document.getElementById('loot-stat-deduct-detail').textContent = `成本 ${fmtMeso(totalExpenses)}・公費 ${fmtMeso(guildFund)}`;
+      document.getElementById('loot-stat-net').textContent = fmtMeso(netPool);
+      document.getElementById('loot-stat-count').textContent = `分紅人數：${splitCount} 人`;
+      document.getElementById('loot-stat-per-person').textContent = fmtMeso(perPerson);
+      document.getElementById('loot-stat-remainder').textContent = `餘數：${fmtMeso(remainder)} 楓幣`;
+
+      // Sync rule inputs
+      document.getElementById('loot-split-mode').value = loot.splitMode || 'main';
+      document.getElementById('loot-tax-rate').value = taxRate;
+      document.getElementById('loot-custom-count').value = loot.customCount || 12;
+      document.getElementById('loot-exclude-buyers').checked = loot.excludeBuyers !== false;
+      document.getElementById('loot-custom-count-row').classList.toggle('hidden', loot.splitMode !== 'custom');
+
+      // Items table
+      const tbody = document.getElementById('loot-items-tbody');
+      const empty = document.getElementById('loot-items-empty');
+      if (loot.items.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = loot.items.map(it => `
+          <tr class="hover:bg-white/[0.03]">
+            <td class="py-2 px-3 font-medium text-white">${escapeHtml(it.name)}</td>
+            <td class="py-2 px-3 text-stone-300">${escapeHtml(it.winner || '—')}</td>
+            <td class="py-2 px-3 text-right font-mono text-amber-300 font-semibold">${fmtMeso(it.price)}</td>
+            <td class="py-2 px-3 text-right">
+              <button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Expenses list
+      const expEl = document.getElementById('loot-expenses-list');
+      if (loot.expenses.length === 0) {
+        expEl.innerHTML = '<div class="text-xs text-stone-500 py-2">無額外扣除成本。</div>';
+      } else {
+        expEl.innerHTML = loot.expenses.map(ex => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs">
+            <span class="text-stone-200">${escapeHtml(ex.name)}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-rose-300 font-semibold">- ${fmtMeso(ex.amount)}</span>
+              <button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Eligible tags
+      document.getElementById('loot-eligible-count').textContent = loot.splitMode === 'custom' ? `手動 ${splitCount} 人` : `${eligible.length} 人`;
+      document.getElementById('loot-eligible-tags').innerHTML = loot.splitMode === 'custom'
+        ? '<span class="text-[11px] text-stone-400">已啟用手動指定人數模式。</span>'
+        : eligible.length > 0
+          ? eligible.map(m => `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-200 border border-emerald-500/30 text-[10px]">${escapeHtml(m.ign)}</span>`).join('')
+          : '<span class="text-[11px] text-stone-500">目前沒有符合條件的隊員。</span>';
+
+      // Report text
+      const reportLines = [
+        `💰 【煙雨閣｜炎魔遠征分贓結算單】`,
+        `場次：${r.title}（${formatDateTimeDisplay(r.date, r.time)}・${r.channel}）`,
+        '',
+        `📦 掉寶／收入明細（共 ${loot.items.length} 筆）：`,
+        ...(loot.items.length > 0
+          ? loot.items.map(it => `  ・${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtMeso(it.price)} 楓幣`)
+          : ['  ・（尚無掉寶紀錄）']),
+        `總收入：${fmtMeso(totalIncome)} 楓幣`,
+        '',
+        `🧾 扣除項目：`,
+        ...(loot.expenses.length > 0 ? loot.expenses.map(ex => `  ・${ex.name}：-${fmtMeso(ex.amount)}`) : ['  ・無成本扣除']),
+        ...(guildFund > 0 ? [`  ・公會公費（${taxRate}%）：-${fmtMeso(guildFund)}`] : []),
+        `可分配淨額：${fmtMeso(netPool)} 楓幣`,
+        `分紅人數：${splitCount} 人（${loot.splitMode === 'custom' ? '手動指定' : loot.splitMode === 'checked' ? '已報到正式隊員' : '全體正式隊員'}${loot.excludeBuyers ? '・不含老闆' : ''}）`,
+        `✨ 每人實領：${fmtMeso(perPerson)} 楓幣${remainder > 0 ? `（餘數 ${fmtMeso(remainder)} 歸公／團長）` : ''}`,
+      ];
+      if (loot.splitMode !== 'custom' && eligible.length > 0) {
+        reportLines.push('', `👥 領款名單：${eligible.map(m => m.ign).join('、')}`);
+      }
+      document.getElementById('loot-report-preview').value = reportLines.join('\n');
+    }
+
     function renderDetail() {
       const r = getActiveRaid();
       if (!r) { openLobby(); return; }
@@ -2126,6 +2429,7 @@ function jsonResponse_(obj) {
       renderRoster(r);
       renderJobDist(r);
       renderSquads(r);
+      renderLoot(r);
       renderChecklist(r);
       renderAnnouncement(r);
       refreshIcons();
@@ -2746,6 +3050,7 @@ function jsonResponse_(obj) {
         panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
       });
       const r = getActiveRaid();
+      if (tabName === 'loot' && r) { renderLoot(r); refreshIcons(); }
       if (tabName === 'export' && r) renderAnnouncement(r);
     }
 
@@ -3496,6 +3801,94 @@ function jsonResponse_(obj) {
       closeProfileModal();
       if (currentView === 'detail') applyProfileToSignupForm(true);
       showToast('已儲存你的預設角色資料！之後報名可一鍵帶入。', 'success');
+    });
+
+    // Loot Split Event Listeners
+    document.querySelectorAll('.loot-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('loot-item-name').value = btn.dataset.lootPreset;
+        document.getElementById('loot-item-price').focus();
+      });
+    });
+    document.querySelectorAll('.exp-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('loot-exp-name').value = btn.dataset.expPreset;
+        document.getElementById('loot-exp-amount').focus();
+      });
+    });
+
+    document.getElementById('loot-item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = getActiveRaid();
+      if (!r) return;
+      const loot = ensureLootObj(r);
+      const name = document.getElementById('loot-item-name').value.trim();
+      const winner = document.getElementById('loot-item-winner').value.trim();
+      const price = Math.max(0, parseInt(document.getElementById('loot-item-price').value, 10) || 0);
+      if (!name) return;
+      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, price });
+      document.getElementById('loot-item-form').reset();
+      saveState();
+      renderLoot(r);
+      refreshIcons();
+      showToast(`已新增掉寶「${name}」！`, 'success');
+    });
+
+    document.getElementById('loot-items-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-loot-item]');
+      const r = getActiveRaid();
+      if (!btn || !r) return;
+      const loot = ensureLootObj(r);
+      loot.items = loot.items.filter(it => it.id !== btn.dataset.delLootItem);
+      saveState();
+      renderLoot(r);
+      refreshIcons();
+    });
+
+    document.getElementById('loot-expense-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const r = getActiveRaid();
+      if (!r) return;
+      const loot = ensureLootObj(r);
+      const name = document.getElementById('loot-exp-name').value.trim();
+      const amount = Math.max(0, parseInt(document.getElementById('loot-exp-amount').value, 10) || 0);
+      if (!name) return;
+      loot.expenses.push({ id: 'le_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, amount });
+      document.getElementById('loot-expense-form').reset();
+      saveState();
+      renderLoot(r);
+      refreshIcons();
+      showToast(`已新增扣除成本「${name}」。`, 'info');
+    });
+
+    document.getElementById('loot-expenses-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-loot-exp]');
+      const r = getActiveRaid();
+      if (!btn || !r) return;
+      const loot = ensureLootObj(r);
+      loot.expenses = loot.expenses.filter(ex => ex.id !== btn.dataset.delLootExp);
+      saveState();
+      renderLoot(r);
+      refreshIcons();
+    });
+
+    ['loot-split-mode', 'loot-tax-rate', 'loot-custom-count', 'loot-exclude-buyers'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        const r = getActiveRaid();
+        if (!r) return;
+        const loot = ensureLootObj(r);
+        loot.splitMode = document.getElementById('loot-split-mode').value;
+        loot.taxRate = Math.min(50, Math.max(0, parseInt(document.getElementById('loot-tax-rate').value, 10) || 0));
+        loot.customCount = Math.max(1, parseInt(document.getElementById('loot-custom-count').value, 10) || 1);
+        loot.excludeBuyers = document.getElementById('loot-exclude-buyers').checked;
+        saveState();
+        renderLoot(r);
+        refreshIcons();
+      });
+    });
+
+    document.getElementById('btn-copy-loot-report').addEventListener('click', () => {
+      copyText(document.getElementById('loot-report-preview').value);
     });
 
     // Init -> start at Lobby
