@@ -1155,6 +1155,32 @@ function jsonResponse_(obj) {
       '第五隊（老闆／吸%隊）',
     ];
 
+    const ALL_SQUAD_SKILLS = [
+      { name: '神聖之火', short: 'HB' },
+      { name: '淨化', short: '淨化' },
+      { name: '祈禱', short: '祈禱' },
+      { name: '時空門', short: '時空門' },
+      { name: '速度激發', short: '速激' },
+      { name: '激勵', short: '激勵' },
+    ];
+    const SKILL_SHORT_MAP = Object.fromEntries(ALL_SQUAD_SKILLS.map(k => [k.name, k.short]));
+
+    function getSquadName(r, n) {
+      if (r && r.squadNames && typeof r.squadNames[n] === 'string' && r.squadNames[n].trim()) {
+        return r.squadNames[n].trim();
+      }
+      return SQUAD_NAMES[n - 1] || `第 ${n} 隊`;
+    }
+
+    function getSquadNeeds(r, n) {
+      if (r && r.squadNeeds && Array.isArray(r.squadNeeds[n])) {
+        return r.squadNeeds[n];
+      }
+      return n === 5 ? [] : ['神聖之火', '淨化'];
+    }
+
+    let openSquadSettings = {};
+
     function makeDefaultChecklist() {
       return [
         { id: 'c1', text: '確認火焰之眼已由團長／指定人員準備至少 2 顆', done: false },
@@ -1706,22 +1732,37 @@ function jsonResponse_(obj) {
               </div>
 
               ${(() => {
-                const missing = [];
-                if (!mainMembers.some(m => m.job === '龍騎士')) missing.push('龍騎士');
-                if (!mainMembers.some(m => m.job === '祭司')) missing.push('祭司');
-                ['劍士', '法師', '弓箭手', '盜賊', '海盜'].forEach(br => {
-                  if (!mainMembers.some(m => JOB_BRANCH_MAP[m.job] === br)) missing.push(br);
-                });
-                if (missing.length === 0) {
+                const TARGET_DK = 5;
+                const TARGET_PRIEST = 5;
+                const dkCount = mainMembers.filter(m => m.job === '龍騎士').length;
+                const priestCount = mainMembers.filter(m => m.job === '祭司').length;
+                const needDk = Math.max(0, TARGET_DK - dkCount);
+                const needPriest = Math.max(0, TARGET_PRIEST - priestCount);
+                const missingBranches = ['弓箭手', '盜賊', '海盜'].filter(br => !mainMembers.some(m => JOB_BRANCH_MAP[m.job] === br));
+
+                const allGood = needDk === 0 && needPriest === 0 && missingBranches.length === 0;
+                if (allGood) {
                   return `<div class="rounded-xl px-2.5 py-2 bg-emerald-950/30 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
-                    <span>✓ 各系職業齊全（含龍騎／祭司）</span>
+                    <span>✓ 陣容齊全（龍騎士 ${dkCount}/5・祭司 ${priestCount}/5）</span>
                   </div>`;
                 }
+                const badges = [];
+                if (needDk > 0) {
+                  badges.push(`<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/35 text-[10px] font-semibold">缺 龍騎士(聖火) ${needDk}位 (${dkCount}/5)</span>`);
+                } else {
+                  badges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">龍騎士(聖火) ✓ (${dkCount}/5)</span>`);
+                }
+                if (needPriest > 0) {
+                  badges.push(`<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/35 text-[10px] font-semibold">缺 祭司(補血) ${needPriest}位 (${priestCount}/5)</span>`);
+                } else {
+                  badges.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">祭司(補血) ✓ (${priestCount}/5)</span>`);
+                }
+                missingBranches.forEach(br => {
+                  badges.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-semibold">缺 ${br}</span>`);
+                });
                 return `<div class="rounded-xl px-2.5 py-2 bg-rose-950/25 border border-rose-500/25 space-y-1.5">
-                  <div class="text-[11px] font-semibold text-rose-200/90">目前缺乏職業</div>
-                  <div class="flex flex-wrap gap-1">
-                    ${missing.map(name => `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/35 text-[10px] font-semibold">缺 ${name}</span>`).join('')}
-                  </div>
+                  <div class="text-[11px] font-semibold text-rose-200/90">目前缺乏職業（每團基本 5 龍騎 / 5 祭司）</div>
+                  <div class="flex flex-wrap gap-1">${badges.join('')}</div>
                 </div>`;
               })()}
             </div>
@@ -2047,19 +2088,20 @@ function jsonResponse_(obj) {
 
       document.getElementById('squads-grid').innerHTML = [1, 2, 3, 4, 5].map(n => {
         const members = mainMembers.filter(m => m.squad === n);
-        const hasHB = members.some(m => (m.skills || []).includes('神聖之火'));
-        const hasDispel = members.some(m => (m.skills || []).includes('淨化'));
-        const hasHS = members.some(m => (m.skills || []).includes('祈禱'));
-        const hasRage = members.some(m => (m.skills || []).includes('激勵'));
+        const sqName = getSquadName(r, n);
+        const needs = getSquadNeeds(r, n);
+        const isSettingsOpen = Boolean(openSquadSettings[n]);
 
-        const buffBadge = (label, ok, optional = false) => {
-          const cls = ok
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-            : optional
-              ? 'bg-white/5 text-stone-500 border-white/10'
-              : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-          return `<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${cls}">${label}${ok ? ' ✓' : ''}</span>`;
-        };
+        const needBadgesHtml = needs.length > 0
+          ? needs.map(sk => {
+              const ok = members.some(m => (m.skills || []).includes(sk));
+              const cls = ok
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                : 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+              const label = SKILL_SHORT_MAP[sk] || sk;
+              return `<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${cls}">${label}${ok ? ' ✓' : ' 缺'}</span>`;
+            }).join('')
+          : '<span class="px-1.5 py-0.5 rounded border text-[10px] bg-white/5 text-stone-400 border-white/10">無指定需求技能</span>';
 
         const slotsHtml = [];
         for (let i = 0; i < SQUAD_CAPACITY; i++) {
@@ -2093,19 +2135,48 @@ function jsonResponse_(obj) {
 
         return `
           <div class="glass-card rounded-2xl p-4 space-y-3 border ${members.length > 0 ? 'border-orange-500/25' : 'border-white/10'}">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-              <div>
-                <h3 class="text-sm font-bold text-white">${SQUAD_NAMES[n - 1]}</h3>
-                <div class="flex flex-wrap gap-1 mt-1.5">
-                  ${buffBadge('HB', hasHB, n === 5)}
-                  ${buffBadge('淨化', hasDispel, n === 5)}
-                  ${buffBadge('祈禱', hasHS, true)}
-                  ${buffBadge('激勵', hasRage, true)}
+            <div class="space-y-2 border-b border-white/10 pb-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                  <span class="text-[11px] font-bold text-orange-300 shrink-0">#${n}</span>
+                  <input
+                    type="text"
+                    maxlength="24"
+                    data-squad-name-input="${n}"
+                    value="${escapeHtml(sqName)}"
+                    title="點擊可直接修改小隊名稱"
+                    placeholder="輸入隊伍名稱"
+                    class="w-full min-w-0 px-2 py-1 rounded-lg bg-obsidian-950/70 hover:bg-obsidian-950 focus:bg-obsidian-950 border border-white/10 focus:border-orange-500 text-sm font-bold text-white outline-none transition"
+                  />
                 </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${members.length === SQUAD_CAPACITY ? 'bg-amber-500/20 text-amber-300' : 'bg-white/10 text-stone-300'}">
+                  ${members.length}/${SQUAD_CAPACITY}
+                </span>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-xs font-bold ${members.length === SQUAD_CAPACITY ? 'bg-amber-500/20 text-amber-300' : 'bg-white/10 text-stone-300'}">
-                ${members.length}/${SQUAD_CAPACITY}
-              </span>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex flex-wrap gap-1">${needBadgesHtml}</div>
+                <button
+                  type="button"
+                  data-toggle-needs="${n}"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition ${isSettingsOpen ? 'bg-orange-500/25 text-orange-200 border-orange-500/50' : 'bg-white/5 hover:bg-white/15 text-stone-300 border-white/15'}"
+                >
+                  ⚙ 需求技能
+                </button>
+              </div>
+              ${isSettingsOpen ? `
+                <div class="rounded-xl bg-obsidian-950/90 border border-orange-500/25 p-2.5 space-y-1.5">
+                  <div class="text-[10px] text-stone-400">勾選第 ${n} 隊需要的技能（即時同步公告缺口）：</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${ALL_SQUAD_SKILLS.map(sk => {
+                      const checked = needs.includes(sk.name);
+                      return `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] cursor-pointer transition ${checked ? 'bg-orange-500/20 text-orange-200 border-orange-500/50' : 'bg-obsidian-900 text-stone-400 border-white/10 hover:text-white'}">
+                        <input type="checkbox" data-squad-need-cb="${n}" value="${sk.name}" ${checked ? 'checked' : ''} class="accent-orange-500 rounded w-3 h-3" />
+                        <span>${sk.short}</span>
+                      </label>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
             </div>
             <div class="space-y-1.5">${slotsHtml.join('')}</div>
           </div>
@@ -2216,13 +2287,12 @@ function jsonResponse_(obj) {
       for (let n = 1; n <= MAX_SQUADS; n++) {
         const sq = mainMembers.filter(m => m.squad === n);
         if (sq.length === 0) continue;
-        const missing = [];
-        if (n < 5) {
-          if (!sq.some(m => (m.skills || []).includes('神聖之火'))) missing.push('缺HB');
-          if (!sq.some(m => (m.skills || []).includes('淨化'))) missing.push('缺淨化');
-        }
+        const needs = getSquadNeeds(r, n);
+        const missing = needs
+          .filter(sk => !sq.some(m => (m.skills || []).includes(sk)))
+          .map(sk => `缺${SKILL_SHORT_MAP[sk] || sk}`);
         const missText = missing.length ? ` [${missing.join('・')}]` : '';
-        lines.push(`${b}${SQUAD_NAMES[n - 1]}${b} (${sq.length}/${SQUAD_CAPACITY})${missText}`);
+        lines.push(`${b}${getSquadName(r, n)}${b} (${sq.length}/${SQUAD_CAPACITY})${missText}`);
         sq.forEach(m => {
           const check = m.checkedIn ? '✅' : '▫️';
           const pre = m.prequest !== '已完成' ? ` (${m.prequest})` : '';
@@ -2555,6 +2625,8 @@ function jsonResponse_(obj) {
           id: 'raid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           title, date, time, channel, leader, maxPlayers, lootRule, status, location, note,
           members: clonedMembers,
+          squadNames: src && src.squadNames ? JSON.parse(JSON.stringify(src.squadNames)) : {},
+          squadNeeds: src && src.squadNeeds ? JSON.parse(JSON.stringify(src.squadNeeds)) : {},
           checklist: makeDefaultChecklist(),
         };
         state.expeditions.push(newRaid);
@@ -2811,7 +2883,51 @@ function jsonResponse_(obj) {
       showToast(`已將「${m.ign}」指派至第 ${targetSquad} 隊。`, 'success');
     });
 
+    document.getElementById('squads-grid').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('button[data-toggle-needs]');
+      if (!toggleBtn) return;
+      const n = parseInt(toggleBtn.dataset.toggleNeeds, 10);
+      openSquadSettings[n] = !openSquadSettings[n];
+      const r = getActiveRaid();
+      if (r) renderSquads(r);
+    });
+
     document.getElementById('squads-grid').addEventListener('change', (e) => {
+      const nameInput = e.target.closest('input[data-squad-name-input]');
+      if (nameInput) {
+        const r = getActiveRaid();
+        if (!r) return;
+        const n = parseInt(nameInput.dataset.squadNameInput, 10);
+        if (!r.squadNames) r.squadNames = {};
+        const val = nameInput.value.trim();
+        r.squadNames[n] = val || SQUAD_NAMES[n - 1];
+        saveState();
+        renderAnnouncement(r);
+        showToast(`已更新第 ${n} 隊名稱為「${r.squadNames[n]}」！`, 'success');
+        return;
+      }
+
+      const needCb = e.target.closest('input[data-squad-need-cb]');
+      if (needCb) {
+        const r = getActiveRaid();
+        if (!r) return;
+        const n = parseInt(needCb.dataset.squadNeedCb, 10);
+        if (!r.squadNeeds) r.squadNeeds = {};
+        const current = Array.isArray(r.squadNeeds[n]) ? [...r.squadNeeds[n]] : [...getSquadNeeds(r, n)];
+        const skillName = needCb.value;
+        if (needCb.checked) {
+          if (!current.includes(skillName)) current.push(skillName);
+        } else {
+          const idx = current.indexOf(skillName);
+          if (idx !== -1) current.splice(idx, 1);
+        }
+        r.squadNeeds[n] = current;
+        saveState();
+        renderSquads(r);
+        renderAnnouncement(r);
+        return;
+      }
+
       const sel = e.target.closest('.move-select');
       const r = getActiveRaid();
       if (!sel || !r) return;
