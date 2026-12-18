@@ -867,7 +867,7 @@
             <p id="loot-stat-net-twd" class="text-sm sm:text-base font-extrabold text-cyan-200 font-mono leading-tight">NT$ 0</p>
           </div>
           <div class="glass-card rounded-xl p-3.5 sm:p-4 border border-emerald-500/35 bg-emerald-950/20 space-y-1">
-            <p class="text-xs text-emerald-200/90 font-semibold">每人實領</p>
+            <p class="text-xs text-emerald-200/90 font-semibold">實領範圍（依各物名單）</p>
             <p id="loot-stat-per-person" class="text-base sm:text-lg font-black text-emerald-300 font-mono leading-tight">0 楓幣</p>
             <p id="loot-stat-per-person-twd" class="text-sm sm:text-base font-black text-teal-200 font-mono leading-tight">NT$ 0</p>
             <p id="loot-stat-remainder" class="text-[10px] text-emerald-200/70"></p>
@@ -928,6 +928,7 @@
                       <th class="py-2 px-3">寶物名稱</th>
                       <th class="py-2 px-3">得標／買家</th>
                       <th class="py-2 px-3 text-center">狀態</th>
+                      <th class="py-2 px-3 text-center">分贓人員</th>
                       <th class="py-2 px-3 text-right">金額 / 貨幣</th>
                       <th class="py-2 px-3 text-right">操作</th>
                     </tr>
@@ -974,37 +975,32 @@
           <div class="xl:col-span-5 space-y-4">
             <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
               <h3 class="text-base font-bold text-white flex items-center gap-2 border-b border-white/10 pb-2.5">
-                <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i> 分紅規則設定
+                <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i> 分紅規則設定（每項獨立分贓）
               </h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs text-stone-300 mb-1">分紅人數計算方式</label>
-                  <select id="loot-split-mode" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 text-xs sm:text-sm text-white outline-none">
-                    <option value="checked">只分給「已報到」正式隊員</option>
-                    <option value="main">分給全體「正式隊員」</option>
-                    <option value="custom">手動指定人數</option>
-                  </select>
-                </div>
+              <p class="text-[11px] text-stone-300 leading-relaxed">
+                每件寶物皆可獨立設定參與平分的團員。請點擊左側寶物列的「<strong class="text-amber-300">分贓人員</strong>」按鈕逐項勾選；若有多項已售出寶物，系統會自動彙總每人應領金額。
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 <div>
                   <label class="block text-xs text-stone-300 mb-1">公會公費抽成 (%)</label>
                   <input id="loot-tax-rate" type="number" min="0" max="50" step="1" value="0" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 text-xs sm:text-sm text-white font-mono outline-none" />
                 </div>
+                <div class="space-y-1">
+                  <span class="block text-[11px] text-stone-400">快速套用至全部寶物</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-bulk-split="main_nobuyer" class="loot-bulk-apply-btn px-2 py-1.5 rounded-lg text-[10px] font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/30 transition">正式（不含老闆）</button>
+                    <button type="button" data-bulk-split="checked_nobuyer" class="loot-bulk-apply-btn px-2 py-1.5 rounded-lg text-[10px] font-bold bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-500/30 transition">已報到正式</button>
+                    <button type="button" data-bulk-split="main_all" class="loot-bulk-apply-btn px-2 py-1.5 rounded-lg text-[10px] font-bold bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 transition">全體正式</button>
+                  </div>
+                </div>
               </div>
-              <div id="loot-custom-count-row" class="hidden">
-                <label class="block text-xs text-stone-300 mb-1">手動輸入分紅人數</label>
-                <input id="loot-custom-count" type="number" min="1" max="50" value="12" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 text-xs sm:text-sm text-white font-mono outline-none" />
-              </div>
-              <label class="flex items-center gap-2 text-xs text-stone-200 cursor-pointer">
-                <input id="loot-exclude-buyers" type="checkbox" checked class="accent-emerald-500 rounded" />
-                <span>排除定位為「買家老闆」的成員不參與平分</span>
-              </label>
 
-              <div class="rounded-xl bg-obsidian-950/90 border border-white/10 p-3 space-y-1.5">
+              <div class="rounded-xl bg-obsidian-950/90 border border-white/10 p-3 space-y-2">
                 <div class="text-[11px] font-semibold text-stone-300 flex justify-between">
-                  <span>符合分紅資格名單</span>
+                  <span>各員預計實領明細（已售出彙總）</span>
                   <span id="loot-eligible-count" class="text-emerald-300">0 人</span>
                 </div>
-                <div id="loot-eligible-tags" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto scrollbar-thin"></div>
+                <div id="loot-eligible-tags" class="space-y-1.5 max-h-48 overflow-y-auto scrollbar-thin"></div>
               </div>
             </div>
 
@@ -1040,11 +1036,11 @@
             <p id="rec-stat-unclaimed" class="text-[11px] text-amber-300 mt-0.5">待領收 0 人</p>
           </div>
           <div class="glass-card rounded-xl p-3.5 sm:p-4">
-            <p class="text-xs text-stone-400">每人應領（楓幣）</p>
+            <p class="text-xs text-stone-400">應領總額（楓幣）</p>
             <p id="rec-stat-meso" class="mt-1 text-lg sm:text-xl font-extrabold text-amber-300 font-mono">0 楓幣</p>
           </div>
           <div class="glass-card rounded-xl p-3.5 sm:p-4">
-            <p class="text-xs text-stone-400">每人應領（台幣）</p>
+            <p class="text-xs text-stone-400">應領總額（台幣）</p>
             <p id="rec-stat-twd" class="mt-1 text-lg sm:text-xl font-extrabold text-teal-200 font-mono">NT$ 0</p>
           </div>
         </div>
@@ -1543,6 +1539,44 @@ function jsonResponse_(obj) {
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Per-Item Split Members -->
+  <div id="modal-item-split" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col border border-amber-500/35 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="item-split-title" class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-amber-400"></i> 編輯寶物分贓人員
+          </h3>
+          <p id="item-split-subtitle" class="text-xs text-stone-400 mt-1"></p>
+        </div>
+        <button id="btn-close-item-split" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-5 py-3 border-b border-white/10 bg-obsidian-950/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-split-preset="main_nobuyer" class="item-split-preset-btn px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/30 font-semibold">正式（不含老闆）</button>
+          <button type="button" data-split-preset="checked_nobuyer" class="item-split-preset-btn px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-500/30 font-semibold">已報到正式</button>
+          <button type="button" data-split-preset="main_all" class="item-split-preset-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 font-semibold">全體正式</button>
+          <button type="button" data-split-preset="all" class="item-split-preset-btn px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 font-semibold">全選</button>
+          <button type="button" data-split-preset="none" class="item-split-preset-btn px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 font-semibold">清空</button>
+        </div>
+        <div id="item-split-preview" class="font-mono text-emerald-300 font-bold"></div>
+      </div>
+
+      <div id="item-split-members-grid" class="p-4 overflow-y-auto scrollbar-thin grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1"></div>
+
+      <div class="px-5 py-3.5 border-t border-white/10 bg-obsidian-950/70 flex items-center justify-between gap-2">
+        <span id="item-split-perm-note" class="text-[11px] text-stone-400">勾選後按下「儲存名單」即會重新計算每人分紅與領收金額。</span>
+        <div class="flex gap-2">
+          <button id="btn-cancel-item-split" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm text-stone-300 bg-white/10 hover:bg-white/20">關閉</button>
+          <button id="btn-save-item-split" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400">儲存名單</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2172,7 +2206,7 @@ function jsonResponse_(obj) {
       });
 
       // Disable/enable Loot Split controls
-      document.querySelectorAll('#loot-item-form input, #loot-item-form select, #loot-item-form button, #loot-expense-form input, #loot-expense-form select, #loot-expense-form button, .loot-preset-btn, .exp-preset-btn, #loot-split-mode, #loot-tax-rate, #loot-custom-count, #loot-exclude-buyers').forEach(el => {
+      document.querySelectorAll('#loot-item-form input, #loot-item-form select, #loot-item-form button, #loot-expense-form input, #loot-expense-form select, #loot-expense-form button, .loot-preset-btn, .exp-preset-btn, .loot-bulk-apply-btn, #loot-tax-rate').forEach(el => {
         el.disabled = !canEdit;
         el.classList.toggle('opacity-50', !canEdit);
         el.classList.toggle('cursor-not-allowed', !canEdit);
@@ -2473,13 +2507,133 @@ function jsonResponse_(obj) {
 
     function getLootEligibleMembers(r, loot) {
       const members = r.members || [];
-      let base = loot.splitMode === 'checked'
+      let base = loot && loot.splitMode === 'checked'
         ? members.filter(m => m.status === 'main' && m.checkedIn)
         : members.filter(m => m.status === 'main');
-      if (loot.excludeBuyers) {
+      if (!loot || loot.excludeBuyers !== false) {
         base = base.filter(m => m.role !== '買家老闆');
       }
       return base;
+    }
+
+    function getItemSplitMembers(r, it) {
+      const members = r.members || [];
+      const loot = ensureLootObj(r);
+      if (Array.isArray(it && it.splitMemberIds)) {
+        const set = new Set(it.splitMemberIds);
+        return members.filter(m => set.has(m.id));
+      }
+      return getLootEligibleMembers(r, loot);
+    }
+
+    function getPresetMemberIds(r, preset) {
+      const members = r.members || [];
+      if (preset === 'all') return members.map(m => m.id);
+      if (preset === 'none') return [];
+      if (preset === 'main_all') return members.filter(m => m.status === 'main').map(m => m.id);
+      if (preset === 'checked_nobuyer') return members.filter(m => m.status === 'main' && m.checkedIn && m.role !== '買家老闆').map(m => m.id);
+      // default: main_nobuyer
+      return members.filter(m => m.status === 'main' && m.role !== '買家老闆').map(m => m.id);
+    }
+
+    function calcLootBreakdown(r, loot) {
+      const isTwd = (x) => (x && x.currency === 'twd');
+      const isSold = (it) => it && it.sold !== false;
+      const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
+
+      const soldItems = loot.items.filter(isSold);
+      const unsoldCount = loot.items.length - soldItems.length;
+
+      const mesoIncome = soldItems.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const twdIncome = soldItems.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const mesoExpenses = loot.expenses.filter(ex => !isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const twdExpenses = loot.expenses.filter(ex => isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+
+      let mesoFund = 0;
+      let twdFund = 0;
+      let mesoRem = 0;
+      let twdRem = 0;
+
+      const memberMap = {};
+      const ensureRec = (m) => {
+        if (!memberMap[m.id]) {
+          memberMap[m.id] = { member: m, mesoGross: 0, twdGross: 0, mesoExpShare: 0, twdExpShare: 0, meso: 0, twd: 0, itemCount: 0, items: [] };
+        }
+        return memberMap[m.id];
+      };
+
+      const mesoPoolIds = new Set();
+      const twdPoolIds = new Set();
+
+      soldItems.forEach(it => {
+        const cur = isTwd(it) ? 'twd' : 'meso';
+        const price = Math.max(0, Number(it.price) || 0);
+        const fund = Math.floor(price * (taxRate / 100));
+        const netAfterTax = Math.max(0, price - fund);
+        if (cur === 'twd') twdFund += fund;
+        else mesoFund += fund;
+
+        const recipients = getItemSplitMembers(r, it);
+        if (recipients.length === 0) {
+          if (cur === 'twd') twdRem += netAfterTax;
+          else mesoRem += netAfterTax;
+          return;
+        }
+        const per = Math.floor(netAfterTax / recipients.length);
+        const rem = netAfterTax - per * recipients.length;
+        if (cur === 'twd') twdRem += rem;
+        else mesoRem += rem;
+
+        recipients.forEach(m => {
+          const rec = ensureRec(m);
+          if (cur === 'twd') {
+            rec.twdGross += per;
+            twdPoolIds.add(m.id);
+          } else {
+            rec.mesoGross += per;
+            mesoPoolIds.add(m.id);
+          }
+          rec.itemCount += 1;
+          rec.items.push({ id: it.id, name: it.name, currency: cur, share: per });
+        });
+      });
+
+      // Deduct expenses evenly across members who share in that currency (or fallback to main non-buyer)
+      const fallbackPool = () => getLootEligibleMembers(r, { splitMode: 'main', excludeBuyers: true });
+      const mesoExpMembers = mesoPoolIds.size > 0
+        ? Array.from(mesoPoolIds).map(id => memberMap[id].member)
+        : (mesoExpenses > 0 ? fallbackPool() : []);
+      const twdExpMembers = twdPoolIds.size > 0
+        ? Array.from(twdPoolIds).map(id => memberMap[id].member)
+        : (twdExpenses > 0 ? fallbackPool() : []);
+
+      if (mesoExpenses > 0 && mesoExpMembers.length > 0) {
+        const expPer = Math.floor(mesoExpenses / mesoExpMembers.length);
+        mesoExpMembers.forEach(m => { ensureRec(m).mesoExpShare += expPer; });
+      }
+      if (twdExpenses > 0 && twdExpMembers.length > 0) {
+        const expPer = Math.floor(twdExpenses / twdExpMembers.length);
+        twdExpMembers.forEach(m => { ensureRec(m).twdExpShare += expPer; });
+      }
+
+      const memberList = Object.values(memberMap).map(rec => {
+        rec.meso = Math.max(0, rec.mesoGross - rec.mesoExpShare);
+        rec.twd = Math.max(0, rec.twdGross - rec.twdExpShare);
+        return rec;
+      }).sort((a, b) => (b.twd - a.twd) || (b.meso - a.meso) || a.member.ign.localeCompare(b.member.ign));
+
+      const mesoNet = Math.max(0, mesoIncome - mesoExpenses - mesoFund);
+      const twdNet = Math.max(0, twdIncome - twdExpenses - twdFund);
+      const mesoTotalPayout = memberList.reduce((sum, x) => sum + x.meso, 0);
+      const twdTotalPayout = memberList.reduce((sum, x) => sum + x.twd, 0);
+
+      return {
+        soldItems, unsoldCount, taxRate,
+        mesoIncome, twdIncome, mesoExpenses, twdExpenses,
+        mesoFund, twdFund, mesoNet, twdNet,
+        mesoRem, twdRem, mesoTotalPayout, twdTotalPayout,
+        memberList,
+      };
     }
 
     function fmtCurrency(amount, cur) {
@@ -2488,56 +2642,37 @@ function jsonResponse_(obj) {
 
     function renderLoot(r) {
       const loot = ensureLootObj(r);
-      const isTwd = (x) => (x && x.currency === 'twd');
+      const calc = calcLootBreakdown(r, loot);
+      const canEdit = isRaidLeader(r);
 
-      const isSold = (it) => it && it.sold !== false;
-      const soldItems = loot.items.filter(isSold);
-      const unsoldCount = loot.items.length - soldItems.length;
-      const mesoIncome = soldItems.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
-      const twdIncome = soldItems.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const mesoVals = calc.memberList.map(x => x.meso).filter(v => v > 0);
+      const twdVals = calc.memberList.map(x => x.twd).filter(v => v > 0);
+      const fmtRange = (vals, cur) => {
+        if (vals.length === 0) return fmtCurrency(0, cur);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        if (min === max) return fmtCurrency(min, cur);
+        return cur === 'twd' ? `NT$ ${fmtMeso(min)}~${fmtMeso(max)}` : `${fmtMeso(min)}~${fmtMeso(max)} 楓幣`;
+      };
 
-      const mesoExpenses = loot.expenses.filter(ex => !isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
-      const twdExpenses = loot.expenses.filter(ex => isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      document.getElementById('loot-stat-item-count').textContent = `已售 ${calc.soldItems.length} / 未售 ${calc.unsoldCount}`;
+      document.getElementById('loot-stat-income').textContent = `${fmtMeso(calc.mesoIncome)} 楓幣`;
+      document.getElementById('loot-stat-income-twd').textContent = `NT$ ${fmtMeso(calc.twdIncome)}`;
 
-      const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
-      const mesoFund = Math.floor(mesoIncome * (taxRate / 100));
-      const twdFund = Math.floor(twdIncome * (taxRate / 100));
+      document.getElementById('loot-stat-deduct').textContent = `${fmtMeso(calc.mesoExpenses + calc.mesoFund)} 楓幣`;
+      document.getElementById('loot-stat-deduct-twd').textContent = `NT$ ${fmtMeso(calc.twdExpenses + calc.twdFund)}`;
+      document.getElementById('loot-stat-deduct-detail').textContent = `公費抽成 ${calc.taxRate}%`;
 
-      const mesoNet = Math.max(0, mesoIncome - mesoExpenses - mesoFund);
-      const twdNet = Math.max(0, twdIncome - twdExpenses - twdFund);
+      document.getElementById('loot-stat-count').textContent = `${calc.memberList.length} 人`;
+      document.getElementById('loot-stat-net').textContent = `${fmtMeso(calc.mesoNet)} 楓幣`;
+      document.getElementById('loot-stat-net-twd').textContent = `NT$ ${fmtMeso(calc.twdNet)}`;
 
-      const eligible = getLootEligibleMembers(r, loot);
-      const splitCount = loot.splitMode === 'custom'
-        ? Math.max(1, parseInt(loot.customCount, 10) || 1)
-        : eligible.length;
+      document.getElementById('loot-stat-per-person').textContent = fmtRange(mesoVals, 'meso');
+      document.getElementById('loot-stat-per-person-twd').textContent = fmtRange(twdVals, 'twd');
+      document.getElementById('loot-stat-remainder').textContent = `餘數／未分：${fmtMeso(calc.mesoRem)} 楓幣 / NT$ ${fmtMeso(calc.twdRem)}`;
 
-      const mesoPerPerson = splitCount > 0 ? Math.floor(mesoNet / splitCount) : 0;
-      const mesoRem = splitCount > 0 ? mesoNet - (mesoPerPerson * splitCount) : 0;
-      const twdPerPerson = splitCount > 0 ? Math.floor(twdNet / splitCount) : 0;
-      const twdRem = splitCount > 0 ? twdNet - (twdPerPerson * splitCount) : 0;
-
-      document.getElementById('loot-stat-item-count').textContent = `已售 ${soldItems.length} / 未售 ${unsoldCount}`;
-      document.getElementById('loot-stat-income').textContent = `${fmtMeso(mesoIncome)} 楓幣`;
-      document.getElementById('loot-stat-income-twd').textContent = `NT$ ${fmtMeso(twdIncome)}`;
-
-      document.getElementById('loot-stat-deduct').textContent = `${fmtMeso(mesoExpenses + mesoFund)} 楓幣`;
-      document.getElementById('loot-stat-deduct-twd').textContent = `NT$ ${fmtMeso(twdExpenses + twdFund)}`;
-      document.getElementById('loot-stat-deduct-detail').textContent = `公費抽成 ${taxRate}%`;
-
-      document.getElementById('loot-stat-count').textContent = `${splitCount} 人`;
-      document.getElementById('loot-stat-net').textContent = `${fmtMeso(mesoNet)} 楓幣`;
-      document.getElementById('loot-stat-net-twd').textContent = `NT$ ${fmtMeso(twdNet)}`;
-
-      document.getElementById('loot-stat-per-person').textContent = `${fmtMeso(mesoPerPerson)} 楓幣`;
-      document.getElementById('loot-stat-per-person-twd').textContent = `NT$ ${fmtMeso(twdPerPerson)}`;
-      document.getElementById('loot-stat-remainder').textContent = `餘數：${fmtMeso(mesoRem)} 楓幣 / NT$ ${fmtMeso(twdRem)}`;
-
-      // Sync rule inputs
-      document.getElementById('loot-split-mode').value = loot.splitMode || 'main';
-      document.getElementById('loot-tax-rate').value = taxRate;
-      document.getElementById('loot-custom-count').value = loot.customCount || 12;
-      document.getElementById('loot-exclude-buyers').checked = loot.excludeBuyers !== false;
-      document.getElementById('loot-custom-count-row').classList.toggle('hidden', loot.splitMode !== 'custom');
+      // Sync tax input
+      document.getElementById('loot-tax-rate').value = calc.taxRate;
 
       // Items table
       const tbody = document.getElementById('loot-items-tbody');
@@ -2554,22 +2689,23 @@ function jsonResponse_(obj) {
             : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
           const amtClass = cur === 'twd' ? 'text-yellow-200' : 'text-amber-300';
           const sold = it.sold !== false;
-          const statusBtn = isRaidLeader(r)
+          const recipients = getItemSplitMembers(r, it);
+          const statusBtn = canEdit
             ? `<button type="button" data-toggle-loot-sold="${it.id}" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${sold ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/35' : 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/35'}">${sold ? '✔ 已售出' : '⏳ 未售出'}</button>`
             : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${sold ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-200 border-amber-500/30'}">${sold ? '已售出' : '未售出'}</span>`;
+          const splitBtn = `<button type="button" data-edit-item-split="${it.id}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${recipients.length === 0 ? 'bg-rose-500/15 text-rose-200 border-rose-500/35' : 'bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border-sky-500/35'}">${recipients.length} 人${canEdit ? '・編輯' : '・檢視'}</button>`;
           return `
             <tr class="hover:bg-white/[0.03] ${sold ? '' : 'opacity-75'}">
               <td class="py-2 px-3 font-medium text-white">${escapeHtml(it.name)}</td>
               <td class="py-2 px-3 text-stone-300">${escapeHtml(it.winner || '—')}</td>
               <td class="py-2 px-3 text-center whitespace-nowrap">${statusBtn}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">${splitBtn}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap">
                 <span class="mr-1.5">${badge}</span>
                 <span class="font-mono font-semibold ${amtClass}">${fmtCurrency(it.price, cur)}</span>
               </td>
               <td class="py-2 px-3 text-right">
-                ${isRaidLeader(r) ? `<button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除">` : `<span class="text-[10px] text-stone-600">🔒</span>`}${isRaidLeader(r) ? '' : '<!--'}
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>${isRaidLeader(r) ? '' : '-->'}
+                ${canEdit ? `<button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : `<span class="text-[10px] text-stone-600">🔒</span>`}
               </td>
             </tr>
           `;
@@ -2592,20 +2728,32 @@ function jsonResponse_(obj) {
               <div class="flex items-center gap-2">
                 ${badge}
                 <span class="font-mono text-rose-300 font-semibold">- ${fmtCurrency(ex.amount, cur)}</span>
-                ${isRaidLeader(r) ? `<button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : '<span class="text-[10px] text-stone-600">🔒</span>'}
+                ${canEdit ? `<button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : '<span class="text-[10px] text-stone-600">🔒</span>'}
               </div>
             </div>
           `;
         }).join('');
       }
 
-      // Eligible tags
-      document.getElementById('loot-eligible-count').textContent = loot.splitMode === 'custom' ? `手動 ${splitCount} 人` : `${eligible.length} 人`;
-      document.getElementById('loot-eligible-tags').innerHTML = loot.splitMode === 'custom'
-        ? '<span class="text-[11px] text-stone-400">已啟用手動指定人數模式。</span>'
-        : eligible.length > 0
-          ? eligible.map(m => `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-200 border border-emerald-500/30 text-[10px]">${escapeHtml(m.ign)}</span>`).join('')
-          : '<span class="text-[11px] text-stone-500">目前沒有符合條件的隊員。</span>';
+      // Per-member estimated payout list
+      document.getElementById('loot-eligible-count').textContent = `${calc.memberList.length} 人`;
+      const tagsEl = document.getElementById('loot-eligible-tags');
+      if (calc.memberList.length === 0) {
+        tagsEl.innerHTML = '<span class="text-[11px] text-stone-500">目前尚無已售出寶物或分贓人員名單。</span>';
+      } else {
+        tagsEl.innerHTML = calc.memberList.map(rec => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/5 text-[11px]">
+            <div class="min-w-0 truncate">
+              <span class="font-semibold text-white">${escapeHtml(rec.member.ign)}</span>
+              <span class="text-[10px] text-stone-400 ml-1">分 ${rec.itemCount} 樣</span>
+            </div>
+            <div class="font-mono text-right shrink-0 space-x-2">
+              ${rec.meso > 0 || rec.mesoGross > 0 ? `<span class="text-amber-300">${fmtMeso(rec.meso)} 楓幣</span>` : ''}
+              ${rec.twd > 0 || rec.twdGross > 0 ? `<span class="text-teal-200">NT$ ${fmtMeso(rec.twd)}</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
 
       // Report text
       const reportLines = [
@@ -2617,10 +2765,11 @@ function jsonResponse_(obj) {
           ? loot.items.map(it => {
               const cur = it.currency === 'twd' ? 'twd' : 'meso';
               const st = it.sold !== false ? '[已售出]' : '[未售出・暫不計入]';
-              return `  ・${st} ${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtCurrency(it.price, cur)}`;
+              const recipients = getItemSplitMembers(r, it);
+              return `  ・${st} ${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtCurrency(it.price, cur)}｜分贓 ${recipients.length} 人`;
             })
           : ['  ・（尚無掉寶紀錄）']),
-        `總收入：${fmtMeso(mesoIncome)} 楓幣 ／ NT$ ${fmtMeso(twdIncome)}`,
+        `已售出總額：${fmtMeso(calc.mesoIncome)} 楓幣 ／ NT$ ${fmtMeso(calc.twdIncome)}`,
         '',
         `🧾 扣除項目：`,
         ...(loot.expenses.length > 0
@@ -2629,13 +2778,17 @@ function jsonResponse_(obj) {
               return `  ・${ex.name}：-${fmtCurrency(ex.amount, cur)}`;
             })
           : ['  ・無成本扣除']),
-        ...(taxRate > 0 ? [`  ・公會公費（${taxRate}%）：-${fmtMeso(mesoFund)} 楓幣 ／ -NT$ ${fmtMeso(twdFund)}`] : []),
-        `可分配淨額：${fmtMeso(mesoNet)} 楓幣 ／ NT$ ${fmtMeso(twdNet)}`,
-        `分紅人數：${splitCount} 人（${loot.splitMode === 'custom' ? '手動指定' : loot.splitMode === 'checked' ? '已報到正式隊員' : '全體正式隊員'}${loot.excludeBuyers ? '・不含老闆' : ''}）`,
-        `✨ 每人實領：${fmtMeso(mesoPerPerson)} 楓幣${mesoRem > 0 ? `（餘 ${fmtMeso(mesoRem)}）` : ''} ／ NT$ ${fmtMeso(twdPerPerson)}${twdRem > 0 ? `（餘 ${fmtMeso(twdRem)}）` : ''}`,
+        ...(calc.taxRate > 0 ? [`  ・公會公費（${calc.taxRate}%）：-${fmtMeso(calc.mesoFund)} 楓幣 ／ -NT$ ${fmtMeso(calc.twdFund)}`] : []),
+        `可分配淨額：${fmtMeso(calc.mesoNet)} 楓幣 ／ NT$ ${fmtMeso(calc.twdNet)}`,
       ];
-      if (loot.splitMode !== 'custom' && eligible.length > 0) {
-        reportLines.push('', `👥 領款名單：${eligible.map(m => m.ign).join('、')}`);
+      if (calc.memberList.length > 0) {
+        reportLines.push('', `👥 各員應領明細（共 ${calc.memberList.length} 人・依各寶物獨立分贓）：`);
+        calc.memberList.forEach(rec => {
+          const parts = [];
+          if (rec.meso > 0 || rec.mesoGross > 0) parts.push(`${fmtMeso(rec.meso)} 楓幣`);
+          if (rec.twd > 0 || rec.twdGross > 0) parts.push(`NT$ ${fmtMeso(rec.twd)}`);
+          reportLines.push(`  ・${rec.member.ign}：${parts.join(' ／ ') || '0'}`);
+        });
       }
       document.getElementById('loot-report-preview').value = reportLines.join('\n');
     }
@@ -2643,46 +2796,32 @@ function jsonResponse_(obj) {
     function renderReceipt(r) {
       const loot = ensureLootObj(r);
       if (!loot.receipts || typeof loot.receipts !== 'object') loot.receipts = {};
-      const isTwd = (x) => (x && x.currency === 'twd');
-      const soldItems = loot.items.filter(it => it && it.sold !== false);
+      const calc = calcLootBreakdown(r, loot);
 
-      const mesoIncome = soldItems.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
-      const twdIncome = soldItems.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
-      const mesoExpenses = loot.expenses.filter(ex => !isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
-      const twdExpenses = loot.expenses.filter(ex => isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
-      const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
-      const mesoNet = Math.max(0, mesoIncome - mesoExpenses - Math.floor(mesoIncome * (taxRate / 100)));
-      const twdNet = Math.max(0, twdIncome - twdExpenses - Math.floor(twdIncome * (taxRate / 100)));
-
-      const eligible = getLootEligibleMembers(r, loot);
-      const splitCount = loot.splitMode === 'custom'
-        ? Math.max(1, parseInt(loot.customCount, 10) || 1)
-        : eligible.length;
-      const mesoPer = splitCount > 0 ? Math.floor(mesoNet / splitCount) : 0;
-      const twdPer = splitCount > 0 ? Math.floor(twdNet / splitCount) : 0;
-
-      const claimedCount = eligible.filter(m => loot.receipts[m.id] && loot.receipts[m.id].claimed).length;
-      document.getElementById('rec-stat-sold-items').textContent = `${soldItems.length} 筆`;
-      document.getElementById('rec-stat-progress').textContent = `${claimedCount} / ${eligible.length}`;
-      document.getElementById('rec-stat-unclaimed').textContent = `待領收 ${Math.max(0, eligible.length - claimedCount)} 人`;
-      document.getElementById('rec-stat-meso').textContent = `${fmtMeso(mesoPer)} 楓幣`;
-      document.getElementById('rec-stat-twd').textContent = `NT$ ${fmtMeso(twdPer)}`;
+      const claimedCount = calc.memberList.filter(x => loot.receipts[x.member.id] && loot.receipts[x.member.id].claimed).length;
+      document.getElementById('rec-stat-sold-items').textContent = `${calc.soldItems.length} 筆`;
+      document.getElementById('rec-stat-progress').textContent = `${claimedCount} / ${calc.memberList.length}`;
+      document.getElementById('rec-stat-unclaimed').textContent = `待領收 ${Math.max(0, calc.memberList.length - claimedCount)} 人`;
+      document.getElementById('rec-stat-meso').textContent = `${fmtMeso(calc.mesoTotalPayout)} 楓幣`;
+      document.getElementById('rec-stat-twd').textContent = `NT$ ${fmtMeso(calc.twdTotalPayout)}`;
 
       // Sold items list
       const soldEl = document.getElementById('rec-sold-list');
-      if (soldItems.length === 0) {
+      if (calc.soldItems.length === 0) {
         soldEl.innerHTML = '<div class="text-xs text-stone-500 py-6 text-center">目前尚無「已售出」的寶物，請先至「寶物分贓結算」頁將寶物標記為已售出。</div>';
       } else {
-        soldEl.innerHTML = soldItems.map(it => {
+        soldEl.innerHTML = calc.soldItems.map(it => {
           const cur = it.currency === 'twd' ? 'twd' : 'meso';
           const badge = cur === 'twd'
             ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/35 text-[10px] font-bold">台幣</span>'
             : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
+          const recipients = getItemSplitMembers(r, it);
+          const perShare = recipients.length > 0 ? Math.floor(Math.max(0, (Number(it.price) || 0) - Math.floor((Number(it.price) || 0) * (calc.taxRate / 100))) / recipients.length) : 0;
           return `
             <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian-950/90 border border-emerald-500/20 text-xs">
               <div class="min-w-0">
                 <div class="font-bold text-white truncate">${escapeHtml(it.name)}</div>
-                <div class="text-[11px] text-stone-400">買家／得標：${escapeHtml(it.winner || '未指定')}</div>
+                <div class="text-[11px] text-stone-400">買家：${escapeHtml(it.winner || '未指定')} ・ 分贓 ${recipients.length} 人${recipients.length > 0 ? `（各約 ${fmtCurrency(perShare, cur)}）` : ''}</div>
               </div>
               <div class="text-right shrink-0">
                 <div class="mb-0.5">${badge}</div>
@@ -2696,13 +2835,14 @@ function jsonResponse_(obj) {
       // Members receipt table
       const tbody = document.getElementById('rec-members-tbody');
       const empty = document.getElementById('rec-members-empty');
-      if (eligible.length === 0) {
+      if (calc.memberList.length === 0) {
         tbody.innerHTML = '';
         empty.classList.remove('hidden');
       } else {
         empty.classList.add('hidden');
         const canEdit = isRaidLeader(r);
-        tbody.innerHTML = eligible.map(m => {
+        tbody.innerHTML = calc.memberList.map(entry => {
+          const m = entry.member;
           const rec = loot.receipts[m.id] || { claimed: false, note: '', time: '' };
           const btnHtml = canEdit
             ? `<button type="button" data-toggle-receipt="${m.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${rec.claimed ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-obsidian-950 text-stone-300 border-white/15 hover:text-white'}">${rec.claimed ? '✔ 已領收' : '標記領收'}</button>`
@@ -2714,11 +2854,11 @@ function jsonResponse_(obj) {
             <tr class="hover:bg-white/[0.03] ${rec.claimed ? 'bg-emerald-950/10' : ''}">
               <td class="py-2 px-3">
                 <div class="font-bold text-white">${escapeHtml(m.ign)}</div>
-                <div class="text-[10px] text-stone-400">${escapeHtml(m.job)} Lv.${m.level}</div>
+                <div class="text-[10px] text-stone-400">${escapeHtml(m.job)} Lv.${m.level}・分得 ${entry.itemCount} 樣</div>
               </td>
               <td class="py-2 px-3 text-right font-mono text-[11px] whitespace-nowrap">
-                <div class="text-amber-300">${fmtMeso(mesoPer)} 楓幣</div>
-                <div class="text-teal-200">NT$ ${fmtMeso(twdPer)}</div>
+                <div class="text-amber-300">${fmtMeso(entry.meso)} 楓幣</div>
+                <div class="text-teal-200">NT$ ${fmtMeso(entry.twd)}</div>
               </td>
               <td class="py-2 px-3 text-center whitespace-nowrap">${btnHtml}</td>
               <td class="py-2 px-3">${noteHtml}</td>
@@ -2726,6 +2866,81 @@ function jsonResponse_(obj) {
           `;
         }).join('');
       }
+    }
+
+    // Per-Item Split Modal Logic
+    let editingSplitItemId = null;
+    function updateItemSplitPreview(r, item) {
+      const checked = Array.from(document.querySelectorAll('#item-split-members-grid input[type="checkbox"]:checked')).length;
+      const cur = item.currency === 'twd' ? 'twd' : 'meso';
+      const loot = ensureLootObj(r);
+      const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
+      const net = Math.max(0, (Number(item.price) || 0) - Math.floor((Number(item.price) || 0) * (taxRate / 100)));
+      const per = checked > 0 ? Math.floor(net / checked) : 0;
+      document.getElementById('item-split-preview').textContent = checked > 0
+        ? `已選 ${checked} 人｜每人約 ${fmtCurrency(per, cur)}`
+        : '尚未選取分贓人員';
+    }
+
+    function openItemSplitModal(itemId) {
+      const r = getActiveRaid();
+      if (!r) return;
+      const loot = ensureLootObj(r);
+      const item = loot.items.find(it => it.id === itemId);
+      if (!item) return;
+      editingSplitItemId = itemId;
+      const canEdit = isRaidLeader(r);
+      const cur = item.currency === 'twd' ? 'twd' : 'meso';
+      const selectedIds = new Set(getItemSplitMembers(r, item).map(m => m.id));
+
+      document.getElementById('item-split-title').innerHTML = `<i data-lucide="users" class="w-4 h-4 text-amber-400"></i> ${canEdit ? '編輯' : '檢視'}「${escapeHtml(item.name)}」分贓人員`;
+      document.getElementById('item-split-subtitle').textContent = `金額：${fmtCurrency(item.price, cur)}｜狀態：${item.sold !== false ? '已售出' : '未售出'}${item.winner ? `｜買家：${item.winner}` : ''}`;
+
+      const grid = document.getElementById('item-split-members-grid');
+      const members = r.members || [];
+      if (members.length === 0) {
+        grid.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-stone-500">本團目前尚未有任何報名團員。</div>';
+      } else {
+        grid.innerHTML = members.map(m => {
+          const isMain = m.status === 'main';
+          const isBuyer = m.role === '買家老闆';
+          return `
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-obsidian-950/90 border border-white/10 ${canEdit ? 'hover:border-amber-500/40 cursor-pointer' : 'opacity-85'}">
+              <input type="checkbox" value="${m.id}" ${selectedIds.has(m.id) ? 'checked' : ''} ${canEdit ? '' : 'disabled'} class="accent-emerald-500 rounded w-4 h-4 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-white truncate">${escapeHtml(m.ign)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isMain ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-200'}">${isMain ? '正式' : '候補'}</span>
+                  ${m.checkedIn ? '<span class="px-1 py-0.5 rounded text-[9px] bg-sky-500/20 text-sky-200">已報到</span>' : ''}
+                  ${isBuyer ? '<span class="px-1 py-0.5 rounded text-[9px] bg-yellow-500/20 text-yellow-200">老闆</span>' : ''}
+                </div>
+                <div class="text-[10px] text-stone-400">${escapeHtml(m.job)} Lv.${m.level}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.item-split-preset-btn').forEach(btn => {
+        btn.classList.toggle('hidden', !canEdit);
+      });
+      document.getElementById('btn-save-item-split').classList.toggle('hidden', !canEdit);
+      document.getElementById('item-split-perm-note').textContent = canEdit
+        ? '勾選後按下「儲存名單」即會重新計算每人分紅與領收金額。'
+        : '唯讀模式：僅開團團長可編輯各寶物的分贓人員名單。';
+
+      updateItemSplitPreview(r, item);
+      const modal = document.getElementById('modal-item-split');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeItemSplitModal() {
+      editingSplitItemId = null;
+      const modal = document.getElementById('modal-item-split');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function renderDetail() {
@@ -4178,15 +4393,22 @@ function jsonResponse_(obj) {
       const sold = document.getElementById('loot-item-sold').checked;
       const price = Math.max(0, parseInt(document.getElementById('loot-item-price').value, 10) || 0);
       if (!name) return;
-      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, currency, price, sold });
+      const defaultSplitIds = getPresetMemberIds(r, 'main_nobuyer');
+      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, currency, price, sold, splitMemberIds: defaultSplitIds });
       document.getElementById('loot-item-form').reset();
       saveState();
       renderLoot(r);
+      renderReceipt(r);
       refreshIcons();
-      showToast(`已新增掉寶「${name}」！`, 'success');
+      showToast(`已新增掉寶「${name}」！已預設帶入正式隊員（不含老闆），可點擊「分贓人員」獨立調整。`, 'success');
     });
 
     document.getElementById('loot-items-tbody').addEventListener('click', (e) => {
+      const splitBtn = e.target.closest('button[data-edit-item-split]');
+      if (splitBtn) {
+        openItemSplitModal(splitBtn.dataset.editItemSplit);
+        return;
+      }
       const soldBtn = e.target.closest('button[data-toggle-loot-sold]');
       if (soldBtn) {
         const r = getActiveRaid();
@@ -4210,6 +4432,7 @@ function jsonResponse_(obj) {
       loot.items = loot.items.filter(it => it.id !== btn.dataset.delLootItem);
       saveState();
       renderLoot(r);
+      renderReceipt(r);
       refreshIcons();
     });
 
@@ -4226,6 +4449,7 @@ function jsonResponse_(obj) {
       document.getElementById('loot-expense-form').reset();
       saveState();
       renderLoot(r);
+      renderReceipt(r);
       refreshIcons();
       showToast(`已新增扣除成本「${name}」。`, 'info');
     });
@@ -4238,23 +4462,77 @@ function jsonResponse_(obj) {
       loot.expenses = loot.expenses.filter(ex => ex.id !== btn.dataset.delLootExp);
       saveState();
       renderLoot(r);
+      renderReceipt(r);
       refreshIcons();
     });
 
-    ['loot-split-mode', 'loot-tax-rate', 'loot-custom-count', 'loot-exclude-buyers'].forEach(id => {
-      document.getElementById(id).addEventListener('change', () => {
+    document.getElementById('loot-tax-rate').addEventListener('change', () => {
+      const r = getActiveRaid();
+      if (!r) return;
+      if (!requireLeader(r, '調整公費抽成')) { renderLoot(r); return; }
+      const loot = ensureLootObj(r);
+      loot.taxRate = Math.min(50, Math.max(0, parseInt(document.getElementById('loot-tax-rate').value, 10) || 0));
+      saveState();
+      renderLoot(r);
+      renderReceipt(r);
+      refreshIcons();
+    });
+
+    document.querySelectorAll('.loot-bulk-apply-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
         const r = getActiveRaid();
-        if (!r) return;
-        if (!requireLeader(r, '調整分紅規則')) { renderLoot(r); return; }
+        if (!r || !requireLeader(r, '批次套用分贓名單')) return;
         const loot = ensureLootObj(r);
-        loot.splitMode = document.getElementById('loot-split-mode').value;
-        loot.taxRate = Math.min(50, Math.max(0, parseInt(document.getElementById('loot-tax-rate').value, 10) || 0));
-        loot.customCount = Math.max(1, parseInt(document.getElementById('loot-custom-count').value, 10) || 1);
-        loot.excludeBuyers = document.getElementById('loot-exclude-buyers').checked;
+        if (loot.items.length === 0) {
+          showToast('目前尚無寶物項目可套用。', 'info');
+          return;
+        }
+        const ids = getPresetMemberIds(r, btn.dataset.bulkSplit);
+        loot.items.forEach(it => { it.splitMemberIds = ids.slice(); });
         saveState();
         renderLoot(r);
+        renderReceipt(r);
         refreshIcons();
+        showToast(`已將「${btn.textContent.trim()}（${ids.length} 人）」套用至全部 ${loot.items.length} 項寶物。`, 'success');
       });
+    });
+
+    document.getElementById('item-split-members-grid').addEventListener('change', () => {
+      const r = getActiveRaid();
+      if (!r || !editingSplitItemId) return;
+      const item = ensureLootObj(r).items.find(it => it.id === editingSplitItemId);
+      if (item) updateItemSplitPreview(r, item);
+    });
+
+    document.querySelectorAll('.item-split-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = getActiveRaid();
+        if (!r || !editingSplitItemId) return;
+        const ids = new Set(getPresetMemberIds(r, btn.dataset.splitPreset));
+        document.querySelectorAll('#item-split-members-grid input[type="checkbox"]').forEach(cb => {
+          cb.checked = ids.has(cb.value);
+        });
+        const item = ensureLootObj(r).items.find(it => it.id === editingSplitItemId);
+        if (item) updateItemSplitPreview(r, item);
+      });
+    });
+
+    document.getElementById('btn-close-item-split').addEventListener('click', closeItemSplitModal);
+    document.getElementById('btn-cancel-item-split').addEventListener('click', closeItemSplitModal);
+    document.getElementById('btn-save-item-split').addEventListener('click', () => {
+      const r = getActiveRaid();
+      if (!r || !editingSplitItemId || !requireLeader(r, '儲存寶物分贓名單')) return;
+      const loot = ensureLootObj(r);
+      const item = loot.items.find(it => it.id === editingSplitItemId);
+      if (!item) return;
+      const selected = Array.from(document.querySelectorAll('#item-split-members-grid input[type="checkbox"]:checked')).map(cb => cb.value);
+      item.splitMemberIds = selected;
+      saveState();
+      renderLoot(r);
+      renderReceipt(r);
+      refreshIcons();
+      closeItemSplitModal();
+      showToast(`已更新「${item.name}」的分贓人員（共 ${selected.length} 人）。`, 'success');
     });
 
     document.getElementById('btn-copy-loot-report').addEventListener('click', () => {
@@ -4303,8 +4581,8 @@ function jsonResponse_(obj) {
       if (!r) return;
       const loot = ensureLootObj(r);
       if (!loot.receipts) loot.receipts = {};
-      const eligible = getLootEligibleMembers(r, loot);
-      const unclaimed = eligible.filter(m => !(loot.receipts[m.id] && loot.receipts[m.id].claimed));
+      const calc = calcLootBreakdown(r, loot);
+      const unclaimed = calc.memberList.map(x => x.member).filter(m => !(loot.receipts[m.id] && loot.receipts[m.id].claimed));
       if (unclaimed.length === 0) {
         showToast('全體團員皆已完成分紅領收！', 'success');
         return;
