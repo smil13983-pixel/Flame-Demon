@@ -74,6 +74,21 @@
       filter: invert(0.8);
       cursor: pointer;
     }
+    /* 煙雨閣公會專屬斜紋浮水印 */
+    .guild-watermark-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='180' viewBox='0 0 260 180'%3E%3Cg transform='rotate(-22 130 90)'%3E%3Cline x1='24' y1='18' x2='44' y2='58' stroke='%23fcd34d' stroke-width='0.9' stroke-opacity='0.55' stroke-dasharray='3 6'/%3E%3Cline x1='210' y1='110' x2='228' y2='148' stroke='%23fcd34d' stroke-width='0.9' stroke-opacity='0.55' stroke-dasharray='3 6'/%3E%3Ctext x='130' y='96' text-anchor='middle' fill='%23fde68a' font-family='Noto Serif TC, Noto Sans TC, serif' font-size='28' font-weight='700' letter-spacing='10'%3E%E7%85%99%E9%9B%A8%E9%96%A3%3C/text%3E%3Ctext x='130' y='118' text-anchor='middle' fill='%23fb923c' font-family='Inter, sans-serif' font-size='9' letter-spacing='4' opacity='0.8'%3EYANYUGE%20GUILD%3C/text%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+    .guild-seal {
+      filter: drop-shadow(0 2px 10px rgba(239, 68, 68, 0.25));
+      user-select: none;
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -84,6 +99,8 @@
   </style>
 </head>
 <body class="font-sans antialiased selection:bg-orange-500/30 selection:text-orange-100">
+  <!-- 煙雨閣公會浮水印圖層 -->
+  <div class="guild-watermark-layer" aria-hidden="true"></div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
@@ -102,11 +119,24 @@
         <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/75 to-obsidian-950/35"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-obsidian-950/90 via-transparent to-obsidian-950/60"></div>
 
+        <!-- 煙雨閣公會徽章浮水印 -->
+        <div class="hidden sm:flex pointer-events-none absolute right-5 top-4 z-10 items-center gap-2 opacity-85 guild-seal" aria-hidden="true">
+          <svg width="62" height="62" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="56" height="56" rx="12" fill="rgba(127, 29, 29, 0.55)" stroke="rgba(251, 191, 36, 0.72)" stroke-width="1.8"/>
+            <rect x="8.5" y="8.5" width="47" height="47" rx="8" fill="none" stroke="rgba(254, 243, 199, 0.35)" stroke-width="1" stroke-dasharray="3 2"/>
+            <path d="M16 17L20 27M26 14L30 24M44 40L48 50" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.2" stroke-linecap="round"/>
+            <text x="32" y="29" text-anchor="middle" fill="#fef3c7" font-family="Noto Sans TC, serif" font-size="15" font-weight="900" letter-spacing="2">煙雨</text>
+            <text x="32" y="47" text-anchor="middle" fill="#fde68a" font-family="Noto Sans TC, serif" font-size="15" font-weight="900" letter-spacing="2">閣</text>
+          </svg>
+        </div>
         <div class="relative z-10 p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div class="space-y-3 max-w-2xl">
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
                 <i data-lucide="flame" class="w-3.5 h-3.5"></i> 楓之谷經典版
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-950/70 text-amber-200 border border-rose-400/40 tracking-widest">
+                煙雨閣公會專屬
               </span>
               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-stone-200 border border-white/15">
                 步驟 1：建立或選擇遠征團 → 步驟 2：進入報名
@@ -269,6 +299,16 @@
         <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/75 to-obsidian-950/35"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-obsidian-950/90 via-transparent to-obsidian-950/60"></div>
 
+        <!-- 煙雨閣公會徽章浮水印 -->
+        <div class="hidden sm:flex pointer-events-none absolute right-5 top-4 z-10 items-center gap-2 opacity-80 guild-seal" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="56" height="56" rx="12" fill="rgba(127, 29, 29, 0.55)" stroke="rgba(251, 191, 36, 0.72)" stroke-width="1.8"/>
+            <rect x="8.5" y="8.5" width="47" height="47" rx="8" fill="none" stroke="rgba(254, 243, 199, 0.35)" stroke-width="1" stroke-dasharray="3 2"/>
+            <path d="M16 17L20 27M26 14L30 24M44 40L48 50" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.2" stroke-linecap="round"/>
+            <text x="32" y="29" text-anchor="middle" fill="#fef3c7" font-family="Noto Sans TC, serif" font-size="15" font-weight="900" letter-spacing="2">煙雨</text>
+            <text x="32" y="47" text-anchor="middle" fill="#fde68a" font-family="Noto Sans TC, serif" font-size="15" font-weight="900" letter-spacing="2">閣</text>
+          </svg>
+        </div>
         <div class="relative z-10 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div class="space-y-3 max-w-3xl">
             <div class="flex flex-wrap items-center gap-2">
@@ -822,7 +862,7 @@
     </div>
 
     <footer class="text-center text-[11px] text-stone-500 pt-2 pb-4">
-      楓之谷經典版炎魔遠征開團與報名系統・資料儲存於您的瀏覽器本機，支援匯出備份與 CSV 名單。
+      煙雨閣公會專屬｜楓之谷經典版炎魔遠征開團與報名系統・支援 Google 試算表雲端即時同步與 CSV／JSON 備份。
     </footer>
   </div>
 
@@ -1664,6 +1704,26 @@ function jsonResponse_(obj) {
                 ${bTag('淨化', hasDispel)}
                 ${bTag('祈禱', hasHS)}
               </div>
+
+              ${(() => {
+                const missing = [];
+                if (!mainMembers.some(m => m.job === '龍騎士')) missing.push('龍騎士');
+                if (!mainMembers.some(m => m.job === '祭司')) missing.push('祭司');
+                ['劍士', '法師', '弓箭手', '盜賊', '海盜'].forEach(br => {
+                  if (!mainMembers.some(m => JOB_BRANCH_MAP[m.job] === br)) missing.push(br);
+                });
+                if (missing.length === 0) {
+                  return `<div class="rounded-xl px-2.5 py-2 bg-emerald-950/30 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
+                    <span>✓ 各系職業齊全（含龍騎／祭司）</span>
+                  </div>`;
+                }
+                return `<div class="rounded-xl px-2.5 py-2 bg-rose-950/25 border border-rose-500/25 space-y-1.5">
+                  <div class="text-[11px] font-semibold text-rose-200/90">目前缺乏職業</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${missing.map(name => `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/35 text-[10px] font-semibold">缺 ${name}</span>`).join('')}
+                  </div>
+                </div>`;
+              })()}
             </div>
 
             <button
