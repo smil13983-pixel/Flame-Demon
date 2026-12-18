@@ -159,6 +159,14 @@
               <i data-lucide="plus-circle" class="w-5 h-5"></i> 開新炎魔團
             </button>
             <button
+              id="btn-open-auth-lobby"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition"
+            >
+              <i data-lucide="user-circle-2" class="w-4 h-4"></i>
+              <span id="auth-label-lobby">登入 / 註冊</span>
+            </button>
+            <button
               id="btn-open-cloud-sync"
               type="button"
               class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition"
@@ -270,6 +278,14 @@
           <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回開團大廳
         </button>
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-open-auth-detail"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition"
+          >
+            <i data-lucide="user-circle-2" class="w-3.5 h-3.5"></i>
+            <span id="auth-label-detail">登入 / 註冊</span>
+          </button>
           <button
             id="btn-detail-cloud-sync"
             type="button"
@@ -463,13 +479,22 @@
                 <i data-lucide="user-plus" class="w-5 h-5 text-orange-400"></i>
                 填寫角色報名
               </h2>
-              <button
-                id="btn-cancel-edit"
-                type="button"
-                class="hidden text-xs text-stone-400 hover:text-white underline"
-              >
-                取消編輯
-              </button>
+              <div class="flex items-center gap-2">
+                <button
+                  id="btn-fill-my-profile"
+                  type="button"
+                  class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition"
+                >
+                  <i data-lucide="sparkles" class="w-3 h-3"></i> 帶入我的角色
+                </button>
+                <button
+                  id="btn-cancel-edit"
+                  type="button"
+                  class="hidden text-xs text-stone-400 hover:text-white underline"
+                >
+                  取消編輯
+                </button>
+              </div>
             </div>
 
             <div id="closed-banner" class="hidden rounded-xl bg-rose-950/50 border border-rose-500/35 px-3 py-2 text-xs text-rose-200 flex items-center gap-2">
@@ -680,6 +705,11 @@
                   />
                 </div>
               </div>
+
+              <label id="sync-profile-row" class="hidden items-center gap-2 text-[11px] text-amber-200/90 bg-amber-950/25 border border-amber-500/25 rounded-lg px-2.5 py-1.5 cursor-pointer">
+                <input id="cb-sync-profile" type="checkbox" checked class="accent-amber-500 rounded" />
+                <span>送出時同步記住／更新這組資料到我的帳號</span>
+              </label>
 
               <button
                 id="btn-submit-signup"
@@ -1095,6 +1125,171 @@ function jsonResponse_(obj) {
     </div>
   </div>
 
+  <!-- Modal: Auth (Login / Register) -->
+  <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 border border-amber-500/35 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="user-circle-2" class="w-5 h-5 text-amber-400"></i> 煙雨閣會員帳號
+        </h3>
+        <button id="btn-close-auth-modal" type="button" class="text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-obsidian-950 border border-white/10">
+        <button id="auth-tab-login" type="button" class="py-2 rounded-lg text-xs font-bold bg-orange-600 text-white transition">會員登入</button>
+        <button id="auth-tab-register" type="button" class="py-2 rounded-lg text-xs font-bold text-stone-300 hover:text-white transition">註冊新帳號</button>
+      </div>
+
+      <form id="auth-login-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">帳號</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="輸入你的會員帳號" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">密碼</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="輸入密碼" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 transition">登入並載入我的角色</button>
+      </form>
+
+      <form id="auth-register-form" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">設定帳號（建議 3～20 字）</label>
+          <input id="reg-username" type="text" required minlength="2" maxlength="20" autocomplete="username" placeholder="例：yanyuge_jack" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">設定密碼（至少 4 碼）</label>
+          <input id="reg-password" type="password" required minlength="4" autocomplete="new-password" placeholder="請勿使用重要常用密碼" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">確認密碼</label>
+          <input id="reg-password2" type="password" required minlength="4" autocomplete="new-password" placeholder="再輸入一次密碼" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+        </div>
+        <p class="text-[11px] text-amber-200/80 bg-amber-950/30 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
+          ⚠ 本站為公會共用靜態網頁，請設定<strong>專用簡易密碼</strong>，切勿與 Gmail／銀行等重要密碼相同。
+        </p>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 transition">建立帳號並設定角色資料</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: My Character Profile -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 border border-amber-500/35 shadow-2xl max-h-[92vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="id-card" class="w-5 h-5 text-amber-400"></i> 我的預設角色資料
+          </h3>
+          <p id="profile-account-subtitle" class="text-[11px] text-stone-400 mt-0.5"></p>
+        </div>
+        <button id="btn-close-profile-modal" type="button" class="text-stone-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="profile-form" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-300 mb-1">遊戲角色 ID</label>
+            <input id="prof-ign" type="text" maxlength="24" placeholder="例：炎魔斬星" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-300 mb-1">角色等級 (上限120)</label>
+            <input id="prof-level" type="number" min="50" max="120" value="100" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-300 mb-1">職業（三轉）</label>
+            <select id="prof-job" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none">
+              <option value="十字軍">十字軍</option>
+              <option value="騎士">騎士</option>
+              <option value="龍騎士">龍騎士</option>
+              <option value="祭司">祭司</option>
+              <option value="火毒巫師">火毒巫師</option>
+              <option value="冰雷巫師">冰雷巫師</option>
+              <option value="遊俠">遊俠</option>
+              <option value="狙擊手">狙擊手</option>
+              <option value="暗殺者">暗殺者</option>
+              <option value="神偷">神偷</option>
+              <option value="格鬥家">格鬥家</option>
+              <option value="神槍手">神槍手</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-300 mb-1">參團定位</label>
+            <select id="prof-role" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none">
+              <option value="主力輸出">主力輸出 (DPS)</option>
+              <option value="補師輔助">補師 / 輔助 Buff</option>
+              <option value="前排坦克">前排 / 撞本體</option>
+              <option value="買家老闆">買家老闆 (吸% / 買頭)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone-300 mb-1">攻擊力（表攻）</label>
+            <input id="prof-atk" type="text" maxlength="24" placeholder="例：2200～3600" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-300 mb-1">自身 HP / 魔心狀況</label>
+            <input id="prof-hp" type="text" maxlength="24" placeholder="例：6800 / 開魔心" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">炎魔前置任務</label>
+          <select id="prof-prequest" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none">
+            <option value="已完成">✅ 已完成（含火眼）</option>
+            <option value="缺眼">🟡 前置完・缺火眼</option>
+            <option value="未完成">🔴 尚未完成</option>
+          </select>
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-stone-300 mb-1.5">預設關鍵技能</span>
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-skills" value="神聖之火" class="accent-orange-500 rounded" /><span>HB</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-skills" value="淨化" class="accent-orange-500 rounded" /><span>淨化</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-skills" value="祈禱" class="accent-orange-500 rounded" /><span>祈禱</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-skills" value="時空門" class="accent-orange-500 rounded" /><span>時空門</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-skills" value="速度激發" class="accent-orange-500 rounded" /><span>速激</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-skills" value="激勵" class="accent-orange-500 rounded" /><span>激勵</span></label>
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-stone-300 mb-1.5">預設物資準備</span>
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-supplies" value="命中達標" class="accent-emerald-500 rounded" /><span>命中達標</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-supplies" value="自備萬能藥" class="accent-sky-500 rounded" /><span>萬能藥</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-supplies" value="自備火焰之眼" class="accent-amber-500 rounded" /><span>自備火眼</span></label>
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-stone-300 mb-1.5">預設關鍵職責</span>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-duties" value="丟火焰之眼" class="accent-orange-500 rounded" /><span>🔥 丟火焰之眼</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-duties" value="主指揮／點名" class="accent-yellow-500 rounded" /><span>📣 主指揮／點名</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-duties" value="清小怪" class="accent-rose-500 rounded" /><span>⚔ 清小怪</span></label>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-obsidian-950 border border-white/10 cursor-pointer"><input type="checkbox" name="prof-duties" value="開時空門" class="accent-cyan-500 rounded" /><span>🌀 開時空門</span></label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">預設備註</label>
+          <input id="prof-note" type="text" maxlength="40" placeholder="例：固定晚間 9 點可到" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-sm text-white outline-none" />
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button id="btn-logout" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 transition">登出帳號</button>
+          <div class="flex gap-2">
+            <button id="btn-cancel-profile" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm text-stone-300 bg-white/10 hover:bg-white/20">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400">儲存角色資料</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Confirm Action -->
   <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl max-w-sm w-full p-5 space-y-4 border border-rose-500/30 shadow-2xl">
@@ -1112,6 +1307,7 @@ function jsonResponse_(obj) {
   <script>
     const STORAGE_KEY = 'maple_classic_zakum_v5_duties';
     const CLOUD_CFG_KEY = 'maple_classic_zakum_cloud_cfg';
+    const SESSION_KEY = 'maple_classic_zakum_session_user';
     const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbz1solGP5uBeJupYFn7s-tdFTTvTlrsbn8iZ5hzqCIyCbLvcbrUfA1qZcC3ereC7h7w/exec';
     const MAX_SQUADS = 5;
     const SQUAD_CAPACITY = 6;
@@ -1269,13 +1465,14 @@ function jsonResponse_(obj) {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.expeditions)) {
+            if (!parsed.accounts || typeof parsed.accounts !== 'object') parsed.accounts = {};
             return parsed;
           }
         }
       } catch (e) {
         // ignore storage errors
       }
-      return { expeditions: createDefaultExpeditions() };
+      return { expeditions: createDefaultExpeditions(), accounts: {} };
     }
 
     function saveState(skipCloudPush = false) {
@@ -1389,6 +1586,8 @@ function jsonResponse_(obj) {
         if (json && json.data && Array.isArray(json.data.expeditions)) {
           state = json.data;
           saveState(true);
+          if (!state.accounts || typeof state.accounts !== 'object') state.accounts = {};
+          updateAuthUI();
           if (currentView === 'detail') {
             if (!getActiveRaid()) openLobby();
             else renderDetail();
@@ -1522,6 +1721,137 @@ function jsonResponse_(obj) {
         conflicts.map(c => `<div>・<strong>${escapeHtml(c.title)}</strong>（${escapeHtml(c.date)} ${escapeHtml(c.time)}・${escapeHtml(c.channel)}）</div>`).join('');
     }
 
+    /* ---------------- ACCOUNT AUTH & SAVED CHARACTER PROFILE ---------------- */
+    let currentUser = loadSessionUser();
+
+    function loadSessionUser() {
+      try { return localStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; }
+    }
+    function saveSessionUser(username) {
+      currentUser = username || '';
+      try {
+        if (currentUser) localStorage.setItem(SESSION_KEY, currentUser);
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function ensureAccountsObj() {
+      if (!state.accounts || typeof state.accounts !== 'object') state.accounts = {};
+      return state.accounts;
+    }
+
+    async function hashPassword(password, salt) {
+      const text = `${salt}::${password}`;
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function getCurrentAccount() {
+      if (!currentUser) return null;
+      const accts = ensureAccountsObj();
+      return accts[currentUser.toLowerCase()] || null;
+    }
+
+    function updateAuthUI() {
+      const acct = getCurrentAccount();
+      const lobbyLbl = document.getElementById('auth-label-lobby');
+      const detailLbl = document.getElementById('auth-label-detail');
+      const fillBtn = document.getElementById('btn-fill-my-profile');
+      const syncRow = document.getElementById('sync-profile-row');
+
+      if (acct) {
+        const display = acct.profile && acct.profile.ign ? `${acct.username} (${acct.profile.ign})` : acct.username;
+        if (lobbyLbl) lobbyLbl.textContent = display;
+        if (detailLbl) detailLbl.textContent = display;
+        if (fillBtn) fillBtn.classList.remove('hidden');
+        if (syncRow) { syncRow.classList.remove('hidden'); syncRow.classList.add('flex'); }
+      } else {
+        if (lobbyLbl) lobbyLbl.textContent = '登入 / 註冊';
+        if (detailLbl) detailLbl.textContent = '登入 / 註冊';
+        if (fillBtn) fillBtn.classList.add('hidden');
+        if (syncRow) { syncRow.classList.add('hidden'); syncRow.classList.remove('flex'); }
+      }
+    }
+
+    function applyProfileToSignupForm(silent = false) {
+      const acct = getCurrentAccount();
+      if (!acct || !acct.profile) {
+        if (!silent) showToast('尚未設定預設角色資料，請點擊上方帳號進行設定。', 'info');
+        return;
+      }
+      const p = acct.profile;
+      if (document.getElementById('edit-id').value) return;
+      document.getElementById('input-ign').value = p.ign || '';
+      document.getElementById('input-level').value = p.level || 100;
+      if (p.job) document.getElementById('input-job').value = p.job;
+      if (p.role) document.getElementById('input-role').value = p.role;
+      document.getElementById('input-atk').value = p.atk || '';
+      document.getElementById('input-hp').value = p.hp || '';
+      if (p.prequest) document.getElementById('input-prequest').value = p.prequest;
+      document.getElementById('input-note').value = p.note || '';
+      document.querySelectorAll('input[name="skills"]').forEach(cb => { cb.checked = (p.skills || []).includes(cb.value); });
+      document.querySelectorAll('input[name="supplies"]').forEach(cb => { cb.checked = (p.supplies || []).includes(cb.value); });
+      document.querySelectorAll('input[name="duties"]').forEach(cb => { cb.checked = (p.duties || []).includes(cb.value); });
+      updateIgnConflictBanner();
+      if (!silent) showToast(`已一鍵帶入「${p.ign || acct.username}」的角色資料！`, 'success');
+    }
+
+    function openAuthModal(tab = 'login') {
+      if (getCurrentAccount()) { openProfileModal(); return; }
+      switchAuthTab(tab);
+      const modal = document.getElementById('modal-auth');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+    function closeAuthModal() {
+      const modal = document.getElementById('modal-auth');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('auth-login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('auth-register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = `py-2 rounded-lg text-xs font-bold transition ${isLogin ? 'bg-orange-600 text-white' : 'text-stone-300 hover:text-white'}`;
+      document.getElementById('auth-tab-register').className = `py-2 rounded-lg text-xs font-bold transition ${!isLogin ? 'bg-emerald-600 text-white' : 'text-stone-300 hover:text-white'}`;
+    }
+
+    function openProfileModal() {
+      const acct = getCurrentAccount();
+      if (!acct) { openAuthModal('login'); return; }
+      const p = acct.profile || {};
+      document.getElementById('profile-account-subtitle').textContent = `目前登入帳號：${acct.username}`;
+      document.getElementById('prof-ign').value = p.ign || '';
+      document.getElementById('prof-level').value = p.level || 100;
+      document.getElementById('prof-job').value = p.job || '十字軍';
+      document.getElementById('prof-role').value = p.role || '主力輸出';
+      document.getElementById('prof-atk').value = p.atk || '';
+      document.getElementById('prof-hp').value = p.hp || '';
+      document.getElementById('prof-prequest').value = p.prequest || '已完成';
+      document.getElementById('prof-note').value = p.note || '';
+      document.querySelectorAll('input[name="prof-skills"]').forEach(cb => { cb.checked = (p.skills || []).includes(cb.value); });
+      document.querySelectorAll('input[name="prof-supplies"]').forEach(cb => { cb.checked = (p.supplies || []).includes(cb.value); });
+      document.querySelectorAll('input[name="prof-duties"]').forEach(cb => { cb.checked = (p.duties || []).includes(cb.value); });
+      const modal = document.getElementById('modal-profile');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+    function closeProfileModal() {
+      const modal = document.getElementById('modal-profile');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function getActiveRaid() {
       return state.expeditions.find(r => r.id === activeRaidId) || null;
     }
@@ -1601,6 +1931,7 @@ function jsonResponse_(obj) {
       document.getElementById('view-detail').classList.remove('hidden');
       switchTab('roster');
       renderDetail();
+      if (getCurrentAccount()) applyProfileToSignupForm(true);
       refreshIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2744,6 +3075,11 @@ function jsonResponse_(obj) {
       if (duplicate) { showToast(`角色「${ign}」已經在本團名單中囉！`, 'error'); return; }
 
       const commitSave = () => {
+        if (getCurrentAccount() && document.getElementById('cb-sync-profile') && document.getElementById('cb-sync-profile').checked) {
+          const acct = getCurrentAccount();
+          acct.profile = { ign, level, job, role, atk, hp, prequest, note, skills, supplies, duties };
+          updateAuthUI();
+        }
         const maxP = r.maxPlayers || 30;
         let finalStatus = status;
         if (editId) {
@@ -3064,7 +3400,106 @@ function jsonResponse_(obj) {
       showToast('已中斷雲端連線，切回瀏覽器本機模式。', 'info');
     });
 
+    // Auth & Profile Event Listeners
+    document.getElementById('btn-open-auth-lobby').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('btn-open-auth-detail').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('btn-fill-my-profile').addEventListener('click', () => applyProfileToSignupForm(false));
+    document.getElementById('btn-close-auth-modal').addEventListener('click', closeAuthModal);
+    document.getElementById('modal-auth').addEventListener('click', (e) => { if (e.target.id === 'modal-auth') closeAuthModal(); });
+    document.getElementById('auth-tab-login').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthTab('register'));
+
+    document.getElementById('auth-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const accts = ensureAccountsObj();
+      const acct = accts[username.toLowerCase()];
+      if (!acct) {
+        showToast('找不到這個帳號，請先註冊新帳號。', 'error');
+        return;
+      }
+      const hash = await hashPassword(password, acct.salt);
+      if (hash !== acct.hash) {
+        showToast('密碼不正確，請再試一次。', 'error');
+        return;
+      }
+      saveSessionUser(acct.username);
+      updateAuthUI();
+      closeAuthModal();
+      document.getElementById('auth-login-form').reset();
+      showToast(`歡迎回來，${acct.username}！`, 'success');
+      if (currentView === 'detail') applyProfileToSignupForm(true);
+    });
+
+    document.getElementById('auth-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim();
+      const p1 = document.getElementById('reg-password').value;
+      const p2 = document.getElementById('reg-password2').value;
+      if (username.length < 2) { showToast('帳號至少需要 2 個字元。', 'error'); return; }
+      if (p1.length < 4) { showToast('密碼至少需要 4 碼。', 'error'); return; }
+      if (p1 !== p2) { showToast('兩次輸入的密碼不一致。', 'error'); return; }
+      const accts = ensureAccountsObj();
+      const key = username.toLowerCase();
+      if (accts[key]) { showToast(`帳號「${username}」已被註冊，請直接登入或換一個名稱。`, 'error'); return; }
+      const salt = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      const hash = await hashPassword(p1, salt);
+      accts[key] = {
+        username,
+        salt,
+        hash,
+        createdAt: new Date().toISOString(),
+        profile: { ign: '', level: 100, job: '十字軍', role: '主力輸出', atk: '', hp: '', prequest: '已完成', skills: [], supplies: [], duties: [], note: '' },
+      };
+      saveSessionUser(username);
+      saveState();
+      updateAuthUI();
+      closeAuthModal();
+      document.getElementById('auth-register-form').reset();
+      showToast('註冊成功！請設定你的預設角色資料。', 'success');
+      openProfileModal();
+    });
+
+    document.getElementById('btn-close-profile-modal').addEventListener('click', closeProfileModal);
+    document.getElementById('btn-cancel-profile').addEventListener('click', closeProfileModal);
+    document.getElementById('modal-profile').addEventListener('click', (e) => { if (e.target.id === 'modal-profile') closeProfileModal(); });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      saveSessionUser('');
+      updateAuthUI();
+      closeProfileModal();
+      showToast('已登出帳號。', 'info');
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const acct = getCurrentAccount();
+      if (!acct) return;
+      const level = parseInt(document.getElementById('prof-level').value, 10) || 100;
+      if (level < 50 || level > 120) { showToast('目前開放三轉階段，角色等級上限為 120 等。', 'error'); return; }
+      acct.profile = {
+        ign: document.getElementById('prof-ign').value.trim(),
+        level,
+        job: document.getElementById('prof-job').value,
+        role: document.getElementById('prof-role').value,
+        atk: document.getElementById('prof-atk').value.trim(),
+        hp: document.getElementById('prof-hp').value.trim(),
+        prequest: document.getElementById('prof-prequest').value,
+        note: document.getElementById('prof-note').value.trim(),
+        skills: Array.from(document.querySelectorAll('input[name="prof-skills"]:checked')).map(cb => cb.value),
+        supplies: Array.from(document.querySelectorAll('input[name="prof-supplies"]:checked')).map(cb => cb.value),
+        duties: Array.from(document.querySelectorAll('input[name="prof-duties"]:checked')).map(cb => cb.value),
+      };
+      saveState();
+      updateAuthUI();
+      closeProfileModal();
+      if (currentView === 'detail') applyProfileToSignupForm(true);
+      showToast('已儲存你的預設角色資料！之後報名可一鍵帶入。', 'success');
+    });
+
     // Init -> start at Lobby
+    updateAuthUI();
     openLobby();
     if (cloudCfg.url && isValidGasUrl(cloudCfg.url)) {
       cloudState.status = 'connected';
