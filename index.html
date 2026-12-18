@@ -841,25 +841,27 @@
       <section id="tab-loot" class="tab-panel hidden animate-fade space-y-4">
         <!-- Loot Summary KPI Row -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="glass-card rounded-xl p-3.5 sm:p-4">
-            <p class="text-xs text-stone-400">掉寶拍賣總額</p>
-            <p id="loot-stat-income" class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-300 font-mono">0</p>
-            <p class="text-[11px] text-stone-400 mt-0.5"><span id="loot-stat-item-count">0</span> 筆掉寶收入</p>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4 space-y-1">
+            <p class="text-xs text-stone-400">掉寶拍賣總額（<span id="loot-stat-item-count">0</span> 筆）</p>
+            <p id="loot-stat-income" class="text-base sm:text-lg font-extrabold text-amber-300 font-mono leading-tight">0 楓幣</p>
+            <p id="loot-stat-income-twd" class="text-sm sm:text-base font-extrabold text-yellow-200 font-mono leading-tight">NT$ 0</p>
           </div>
-          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+          <div class="glass-card rounded-xl p-3.5 sm:p-4 space-y-1">
             <p class="text-xs text-stone-400">扣除成本／公費</p>
-            <p id="loot-stat-deduct" class="mt-1 text-xl sm:text-2xl font-extrabold text-rose-300 font-mono">0</p>
-            <p id="loot-stat-deduct-detail" class="text-[11px] text-stone-400 mt-0.5">成本 0・公費 0</p>
+            <p id="loot-stat-deduct" class="text-base sm:text-lg font-extrabold text-rose-300 font-mono leading-tight">0 楓幣</p>
+            <p id="loot-stat-deduct-twd" class="text-sm sm:text-base font-extrabold text-rose-200 font-mono leading-tight">NT$ 0</p>
+            <p id="loot-stat-deduct-detail" class="text-[10px] text-stone-400"></p>
           </div>
-          <div class="glass-card rounded-xl p-3.5 sm:p-4">
-            <p class="text-xs text-stone-400">可分配淨額</p>
-            <p id="loot-stat-net" class="mt-1 text-xl sm:text-2xl font-extrabold text-sky-300 font-mono">0</p>
-            <p id="loot-stat-count" class="text-[11px] text-stone-400 mt-0.5">分紅人數：0 人</p>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4 space-y-1">
+            <p class="text-xs text-stone-400">可分配淨額（<span id="loot-stat-count">0 人</span>）</p>
+            <p id="loot-stat-net" class="text-base sm:text-lg font-extrabold text-sky-300 font-mono leading-tight">0 楓幣</p>
+            <p id="loot-stat-net-twd" class="text-sm sm:text-base font-extrabold text-cyan-200 font-mono leading-tight">NT$ 0</p>
           </div>
-          <div class="glass-card rounded-xl p-3.5 sm:p-4 border border-emerald-500/35 bg-emerald-950/20">
-            <p class="text-xs text-emerald-200/90 font-semibold">每人實領楓幣</p>
-            <p id="loot-stat-per-person" class="mt-1 text-xl sm:text-2xl font-black text-emerald-300 font-mono">0</p>
-            <p id="loot-stat-remainder" class="text-[11px] text-emerald-200/70 mt-0.5">餘數：0 楓幣</p>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4 border border-emerald-500/35 bg-emerald-950/20 space-y-1">
+            <p class="text-xs text-emerald-200/90 font-semibold">每人實領</p>
+            <p id="loot-stat-per-person" class="text-base sm:text-lg font-black text-emerald-300 font-mono leading-tight">0 楓幣</p>
+            <p id="loot-stat-per-person-twd" class="text-sm sm:text-base font-black text-teal-200 font-mono leading-tight">NT$ 0</p>
+            <p id="loot-stat-remainder" class="text-[10px] text-emerald-200/70"></p>
           </div>
         </div>
 
@@ -884,13 +886,20 @@
                   <label class="block text-[11px] text-stone-300 mb-1">寶物名稱 <span class="text-rose-400">*</span></label>
                   <input id="loot-item-name" type="text" required maxlength="30" placeholder="例：炎魔頭盔（素質）" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white outline-none" />
                 </div>
-                <div class="sm:col-span-3">
+                <div class="sm:col-span-2">
                   <label class="block text-[11px] text-stone-300 mb-1">得標／買家 ID</label>
-                  <input id="loot-item-winner" type="text" maxlength="24" placeholder="例：新手買頭仔" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white outline-none" />
+                  <input id="loot-item-winner" type="text" maxlength="24" placeholder="買家 ID" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white outline-none" />
                 </div>
-                <div class="sm:col-span-3">
-                  <label class="block text-[11px] text-stone-300 mb-1">金額（楓幣）<span class="text-rose-400">*</span></label>
-                  <input id="loot-item-price" type="number" min="0" required placeholder="例：35000000" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white font-mono outline-none" />
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] text-stone-300 mb-1">貨幣</label>
+                  <select id="loot-item-currency" class="w-full px-2 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-amber-200 font-semibold outline-none">
+                    <option value="meso">楓幣</option>
+                    <option value="twd">台幣</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] text-stone-300 mb-1">金額 <span class="text-rose-400">*</span></label>
+                  <input id="loot-item-price" type="number" min="0" required placeholder="金額" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-amber-500 text-xs sm:text-sm text-white font-mono outline-none" />
                 </div>
                 <div class="sm:col-span-2">
                   <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white transition">新增</button>
@@ -903,7 +912,7 @@
                     <tr>
                       <th class="py-2 px-3">寶物名稱</th>
                       <th class="py-2 px-3">得標／買家</th>
-                      <th class="py-2 px-3 text-right">金額（楓幣）</th>
+                      <th class="py-2 px-3 text-right">金額 / 貨幣</th>
                       <th class="py-2 px-3 text-right">操作</th>
                     </tr>
                   </thead>
@@ -925,10 +934,16 @@
                 </div>
               </div>
               <form id="loot-expense-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-                <div class="sm:col-span-6">
+                <div class="sm:col-span-5">
                   <input id="loot-exp-name" type="text" required maxlength="30" placeholder="成本項目（例：火焰之眼 ×2）" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-rose-500 text-xs sm:text-sm text-white outline-none" />
                 </div>
-                <div class="sm:col-span-4">
+                <div class="sm:col-span-2">
+                  <select id="loot-exp-currency" class="w-full px-2 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-rose-500 text-xs sm:text-sm text-amber-200 font-semibold outline-none">
+                    <option value="meso">楓幣</option>
+                    <option value="twd">台幣</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-3">
                   <input id="loot-exp-amount" type="number" min="0" required placeholder="扣除金額" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/15 focus:border-rose-500 text-xs sm:text-sm text-white font-mono outline-none" />
                 </div>
                 <div class="sm:col-span-2">
@@ -2284,12 +2299,12 @@ function jsonResponse_(obj) {
         r.loot = {
           items: r.id === 'raid_sample_1'
             ? [
-                { id: 'li_1', name: '炎魔頭盔（素質佳）', winner: '新手買頭仔', price: 35000000 },
-                { id: 'li_2', name: '雙手劍攻擊捲軸 60%', winner: '狂龍破陣', price: 4500000 },
+                { id: 'li_1', name: '炎魔頭盔（買家款）', winner: '新手買頭仔', currency: 'twd', price: 1500 },
+                { id: 'li_2', name: '雙手劍攻擊捲軸 60%', winner: '狂龍破陣', currency: 'meso', price: 4500000 },
               ]
             : [],
           expenses: r.id === 'raid_sample_1'
-            ? [{ id: 'le_1', name: '火焰之眼 ×2 補貼', amount: 1500000 }]
+            ? [{ id: 'le_1', name: '火焰之眼 ×2 補貼', currency: 'meso', amount: 1500000 }]
             : [],
           splitMode: 'main',
           excludeBuyers: true,
@@ -2317,29 +2332,52 @@ function jsonResponse_(obj) {
       return base;
     }
 
+    function fmtCurrency(amount, cur) {
+      return cur === 'twd' ? `NT$ ${fmtMeso(amount)}` : `${fmtMeso(amount)} 楓幣`;
+    }
+
     function renderLoot(r) {
       const loot = ensureLootObj(r);
-      const totalIncome = loot.items.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
-      const totalExpenses = loot.expenses.reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const isTwd = (x) => (x && x.currency === 'twd');
+
+      const mesoIncome = loot.items.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const twdIncome = loot.items.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+
+      const mesoExpenses = loot.expenses.filter(ex => !isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const twdExpenses = loot.expenses.filter(ex => isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+
       const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
-      const guildFund = Math.floor(totalIncome * (taxRate / 100));
-      const netPool = Math.max(0, totalIncome - totalExpenses - guildFund);
+      const mesoFund = Math.floor(mesoIncome * (taxRate / 100));
+      const twdFund = Math.floor(twdIncome * (taxRate / 100));
+
+      const mesoNet = Math.max(0, mesoIncome - mesoExpenses - mesoFund);
+      const twdNet = Math.max(0, twdIncome - twdExpenses - twdFund);
 
       const eligible = getLootEligibleMembers(r, loot);
       const splitCount = loot.splitMode === 'custom'
         ? Math.max(1, parseInt(loot.customCount, 10) || 1)
         : eligible.length;
-      const perPerson = splitCount > 0 ? Math.floor(netPool / splitCount) : 0;
-      const remainder = splitCount > 0 ? netPool - (perPerson * splitCount) : 0;
 
-      document.getElementById('loot-stat-income').textContent = fmtMeso(totalIncome);
+      const mesoPerPerson = splitCount > 0 ? Math.floor(mesoNet / splitCount) : 0;
+      const mesoRem = splitCount > 0 ? mesoNet - (mesoPerPerson * splitCount) : 0;
+      const twdPerPerson = splitCount > 0 ? Math.floor(twdNet / splitCount) : 0;
+      const twdRem = splitCount > 0 ? twdNet - (twdPerPerson * splitCount) : 0;
+
       document.getElementById('loot-stat-item-count').textContent = loot.items.length;
-      document.getElementById('loot-stat-deduct').textContent = fmtMeso(totalExpenses + guildFund);
-      document.getElementById('loot-stat-deduct-detail').textContent = `成本 ${fmtMeso(totalExpenses)}・公費 ${fmtMeso(guildFund)}`;
-      document.getElementById('loot-stat-net').textContent = fmtMeso(netPool);
-      document.getElementById('loot-stat-count').textContent = `分紅人數：${splitCount} 人`;
-      document.getElementById('loot-stat-per-person').textContent = fmtMeso(perPerson);
-      document.getElementById('loot-stat-remainder').textContent = `餘數：${fmtMeso(remainder)} 楓幣`;
+      document.getElementById('loot-stat-income').textContent = `${fmtMeso(mesoIncome)} 楓幣`;
+      document.getElementById('loot-stat-income-twd').textContent = `NT$ ${fmtMeso(twdIncome)}`;
+
+      document.getElementById('loot-stat-deduct').textContent = `${fmtMeso(mesoExpenses + mesoFund)} 楓幣`;
+      document.getElementById('loot-stat-deduct-twd').textContent = `NT$ ${fmtMeso(twdExpenses + twdFund)}`;
+      document.getElementById('loot-stat-deduct-detail').textContent = `公費抽成 ${taxRate}%`;
+
+      document.getElementById('loot-stat-count').textContent = `${splitCount} 人`;
+      document.getElementById('loot-stat-net').textContent = `${fmtMeso(mesoNet)} 楓幣`;
+      document.getElementById('loot-stat-net-twd').textContent = `NT$ ${fmtMeso(twdNet)}`;
+
+      document.getElementById('loot-stat-per-person').textContent = `${fmtMeso(mesoPerPerson)} 楓幣`;
+      document.getElementById('loot-stat-per-person-twd').textContent = `NT$ ${fmtMeso(twdPerPerson)}`;
+      document.getElementById('loot-stat-remainder').textContent = `餘數：${fmtMeso(mesoRem)} 楓幣 / NT$ ${fmtMeso(twdRem)}`;
 
       // Sync rule inputs
       document.getElementById('loot-split-mode').value = loot.splitMode || 'main';
@@ -2356,18 +2394,28 @@ function jsonResponse_(obj) {
         empty.classList.remove('hidden');
       } else {
         empty.classList.add('hidden');
-        tbody.innerHTML = loot.items.map(it => `
-          <tr class="hover:bg-white/[0.03]">
-            <td class="py-2 px-3 font-medium text-white">${escapeHtml(it.name)}</td>
-            <td class="py-2 px-3 text-stone-300">${escapeHtml(it.winner || '—')}</td>
-            <td class="py-2 px-3 text-right font-mono text-amber-300 font-semibold">${fmtMeso(it.price)}</td>
-            <td class="py-2 px-3 text-right">
-              <button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = loot.items.map(it => {
+          const cur = it.currency === 'twd' ? 'twd' : 'meso';
+          const badge = cur === 'twd'
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/35 text-[10px] font-bold">台幣</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
+          const amtClass = cur === 'twd' ? 'text-yellow-200' : 'text-amber-300';
+          return `
+            <tr class="hover:bg-white/[0.03]">
+              <td class="py-2 px-3 font-medium text-white">${escapeHtml(it.name)}</td>
+              <td class="py-2 px-3 text-stone-300">${escapeHtml(it.winner || '—')}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">
+                <span class="mr-1.5">${badge}</span>
+                <span class="font-mono font-semibold ${amtClass}">${fmtCurrency(it.price, cur)}</span>
+              </td>
+              <td class="py-2 px-3 text-right">
+                <button type="button" data-del-loot-item="${it.id}" class="p-1 rounded text-stone-400 hover:text-rose-400 hover:bg-rose-500/10" title="刪除">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
       // Expenses list
@@ -2375,17 +2423,24 @@ function jsonResponse_(obj) {
       if (loot.expenses.length === 0) {
         expEl.innerHTML = '<div class="text-xs text-stone-500 py-2">無額外扣除成本。</div>';
       } else {
-        expEl.innerHTML = loot.expenses.map(ex => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs">
-            <span class="text-stone-200">${escapeHtml(ex.name)}</span>
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-rose-300 font-semibold">- ${fmtMeso(ex.amount)}</span>
-              <button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
+        expEl.innerHTML = loot.expenses.map(ex => {
+          const cur = ex.currency === 'twd' ? 'twd' : 'meso';
+          const badge = cur === 'twd'
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/35 text-[10px] font-bold">台幣</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-obsidian-950/80 border border-white/10 text-xs">
+              <span class="text-stone-200">${escapeHtml(ex.name)}</span>
+              <div class="flex items-center gap-2">
+                ${badge}
+                <span class="font-mono text-rose-300 font-semibold">- ${fmtCurrency(ex.amount, cur)}</span>
+                <button type="button" data-del-loot-exp="${ex.id}" class="p-1 rounded text-stone-400 hover:text-rose-400" title="刪除">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       // Eligible tags
@@ -2403,16 +2458,24 @@ function jsonResponse_(obj) {
         '',
         `📦 掉寶／收入明細（共 ${loot.items.length} 筆）：`,
         ...(loot.items.length > 0
-          ? loot.items.map(it => `  ・${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtMeso(it.price)} 楓幣`)
+          ? loot.items.map(it => {
+              const cur = it.currency === 'twd' ? 'twd' : 'meso';
+              return `  ・${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtCurrency(it.price, cur)}`;
+            })
           : ['  ・（尚無掉寶紀錄）']),
-        `總收入：${fmtMeso(totalIncome)} 楓幣`,
+        `總收入：${fmtMeso(mesoIncome)} 楓幣 ／ NT$ ${fmtMeso(twdIncome)}`,
         '',
         `🧾 扣除項目：`,
-        ...(loot.expenses.length > 0 ? loot.expenses.map(ex => `  ・${ex.name}：-${fmtMeso(ex.amount)}`) : ['  ・無成本扣除']),
-        ...(guildFund > 0 ? [`  ・公會公費（${taxRate}%）：-${fmtMeso(guildFund)}`] : []),
-        `可分配淨額：${fmtMeso(netPool)} 楓幣`,
+        ...(loot.expenses.length > 0
+          ? loot.expenses.map(ex => {
+              const cur = ex.currency === 'twd' ? 'twd' : 'meso';
+              return `  ・${ex.name}：-${fmtCurrency(ex.amount, cur)}`;
+            })
+          : ['  ・無成本扣除']),
+        ...(taxRate > 0 ? [`  ・公會公費（${taxRate}%）：-${fmtMeso(mesoFund)} 楓幣 ／ -NT$ ${fmtMeso(twdFund)}`] : []),
+        `可分配淨額：${fmtMeso(mesoNet)} 楓幣 ／ NT$ ${fmtMeso(twdNet)}`,
         `分紅人數：${splitCount} 人（${loot.splitMode === 'custom' ? '手動指定' : loot.splitMode === 'checked' ? '已報到正式隊員' : '全體正式隊員'}${loot.excludeBuyers ? '・不含老闆' : ''}）`,
-        `✨ 每人實領：${fmtMeso(perPerson)} 楓幣${remainder > 0 ? `（餘數 ${fmtMeso(remainder)} 歸公／團長）` : ''}`,
+        `✨ 每人實領：${fmtMeso(mesoPerPerson)} 楓幣${mesoRem > 0 ? `（餘 ${fmtMeso(mesoRem)}）` : ''} ／ NT$ ${fmtMeso(twdPerPerson)}${twdRem > 0 ? `（餘 ${fmtMeso(twdRem)}）` : ''}`,
       ];
       if (loot.splitMode !== 'custom' && eligible.length > 0) {
         reportLines.push('', `👥 領款名單：${eligible.map(m => m.ign).join('、')}`);
@@ -3824,9 +3887,10 @@ function jsonResponse_(obj) {
       const loot = ensureLootObj(r);
       const name = document.getElementById('loot-item-name').value.trim();
       const winner = document.getElementById('loot-item-winner').value.trim();
+      const currency = document.getElementById('loot-item-currency').value === 'twd' ? 'twd' : 'meso';
       const price = Math.max(0, parseInt(document.getElementById('loot-item-price').value, 10) || 0);
       if (!name) return;
-      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, price });
+      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, currency, price });
       document.getElementById('loot-item-form').reset();
       saveState();
       renderLoot(r);
@@ -3851,9 +3915,10 @@ function jsonResponse_(obj) {
       if (!r) return;
       const loot = ensureLootObj(r);
       const name = document.getElementById('loot-exp-name').value.trim();
+      const currency = document.getElementById('loot-exp-currency').value === 'twd' ? 'twd' : 'meso';
       const amount = Math.max(0, parseInt(document.getElementById('loot-exp-amount').value, 10) || 0);
       if (!name) return;
-      loot.expenses.push({ id: 'le_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, amount });
+      loot.expenses.push({ id: 'le_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, currency, amount });
       document.getElementById('loot-expense-form').reset();
       saveState();
       renderLoot(r);
