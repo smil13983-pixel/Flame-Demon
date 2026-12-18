@@ -469,6 +469,13 @@
         </button>
         <button
           type="button"
+          data-tab="receipt"
+          class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-white/10"
+        >
+          <i data-lucide="badge-check" class="w-4 h-4"></i> 已售出領收
+        </button>
+        <button
+          type="button"
           data-tab="export"
           class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-stone-300 hover:bg-white/10"
         >
@@ -844,7 +851,7 @@
         <!-- Loot Summary KPI Row -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-card rounded-xl p-3.5 sm:p-4 space-y-1">
-            <p class="text-xs text-stone-400">掉寶拍賣總額（<span id="loot-stat-item-count">0</span> 筆）</p>
+            <p class="text-xs text-stone-400">已售出總額（<span id="loot-stat-item-count">0</span>）</p>
             <p id="loot-stat-income" class="text-base sm:text-lg font-extrabold text-amber-300 font-mono leading-tight">0 楓幣</p>
             <p id="loot-stat-income-twd" class="text-sm sm:text-base font-extrabold text-yellow-200 font-mono leading-tight">NT$ 0</p>
           </div>
@@ -906,6 +913,12 @@
                 <div class="sm:col-span-2">
                   <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white transition">新增</button>
                 </div>
+                <div class="sm:col-span-12 flex items-center gap-3 text-xs text-stone-300 pt-0.5">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="loot-item-sold" type="checkbox" class="accent-emerald-500 rounded" />
+                    <span>標記為「<strong>已售出</strong>」（未勾選則為未售出，不計入可分配分紅金額）</span>
+                  </label>
+                </div>
               </form>
 
               <div class="overflow-x-auto scrollbar-thin rounded-xl border border-white/10">
@@ -914,6 +927,7 @@
                     <tr>
                       <th class="py-2 px-3">寶物名稱</th>
                       <th class="py-2 px-3">得標／買家</th>
+                      <th class="py-2 px-3 text-center">狀態</th>
                       <th class="py-2 px-3 text-right">金額 / 貨幣</th>
                       <th class="py-2 px-3 text-right">操作</th>
                     </tr>
@@ -1005,6 +1019,69 @@
               </div>
               <textarea id="loot-report-preview" readonly rows="12" class="w-full p-3 rounded-xl bg-obsidian-950 border border-white/10 text-xs font-mono leading-relaxed text-stone-200 outline-none scrollbar-thin"></textarea>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Receipt Page for Sold Loot Payouts -->
+      <section id="tab-receipt" class="tab-panel hidden animate-fade space-y-4">
+        <div id="receipt-perm-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border"></div>
+
+        <!-- Receipt KPI Summary -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">已售出寶物筆數</p>
+            <p id="rec-stat-sold-items" class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-300 font-mono">0</p>
+            <p class="text-[11px] text-stone-400 mt-0.5">僅已售出項目進入領收</p>
+          </div>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">領收進度</p>
+            <p id="rec-stat-progress" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono">0 / 0</p>
+            <p id="rec-stat-unclaimed" class="text-[11px] text-amber-300 mt-0.5">待領收 0 人</p>
+          </div>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">每人應領（楓幣）</p>
+            <p id="rec-stat-meso" class="mt-1 text-lg sm:text-xl font-extrabold text-amber-300 font-mono">0 楓幣</p>
+          </div>
+          <div class="glass-card rounded-xl p-3.5 sm:p-4">
+            <p class="text-xs text-stone-400">每人應領（台幣）</p>
+            <p id="rec-stat-twd" class="mt-1 text-lg sm:text-xl font-extrabold text-teal-200 font-mono">NT$ 0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Left: Sold Items List -->
+          <div class="xl:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-base font-bold text-white flex items-center gap-2 border-b border-white/10 pb-2.5">
+              <i data-lucide="package-check" class="w-5 h-5 text-emerald-400"></i> 已售出寶物清單
+            </h2>
+            <div id="rec-sold-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Right: Member Payout Receipt Table -->
+          <div class="xl:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-400"></i> 團員領收簽到表
+              </h2>
+              <button id="btn-copy-unclaimed" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> 複製未領收提醒
+              </button>
+            </div>
+            <div class="overflow-x-auto scrollbar-thin rounded-xl border border-white/10">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-obsidian-950/90 text-stone-400 text-[11px] border-b border-white/10">
+                  <tr>
+                    <th class="py-2 px-3">團員 / 職業</th>
+                    <th class="py-2 px-3 text-right">應領金額</th>
+                    <th class="py-2 px-3 text-center">領收狀態</th>
+                    <th class="py-2 px-3">領收備註／時間</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-members-tbody" class="divide-y divide-white/5 bg-obsidian-900/40"></tbody>
+              </table>
+            </div>
+            <div id="rec-members-empty" class="hidden py-6 text-center text-xs text-stone-500">目前無符合分紅資格的團員名單。</div>
           </div>
         </div>
       </section>
@@ -2076,7 +2153,7 @@ function jsonResponse_(obj) {
         ? 'rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border bg-emerald-950/30 border-emerald-500/35'
         : 'rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 border bg-amber-950/35 border-amber-500/35';
 
-      ['squad-perm-banner', 'loot-perm-banner'].forEach(id => {
+      ['squad-perm-banner', 'loot-perm-banner', 'receipt-perm-banner'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.className = bannerCls;
@@ -2372,8 +2449,8 @@ function jsonResponse_(obj) {
         r.loot = {
           items: r.id === 'raid_sample_1'
             ? [
-                { id: 'li_1', name: '炎魔頭盔（買家款）', winner: '新手買頭仔', currency: 'twd', price: 1500 },
-                { id: 'li_2', name: '雙手劍攻擊捲軸 60%', winner: '狂龍破陣', currency: 'meso', price: 4500000 },
+                { id: 'li_1', name: '炎魔頭盔（買家款）', winner: '新手買頭仔', currency: 'twd', price: 1500, sold: true },
+                { id: 'li_2', name: '雙手劍攻擊捲軸 60%', winner: '狂龍破陣', currency: 'meso', price: 4500000, sold: false },
               ]
             : [],
           expenses: r.id === 'raid_sample_1'
@@ -2413,8 +2490,11 @@ function jsonResponse_(obj) {
       const loot = ensureLootObj(r);
       const isTwd = (x) => (x && x.currency === 'twd');
 
-      const mesoIncome = loot.items.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
-      const twdIncome = loot.items.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const isSold = (it) => it && it.sold !== false;
+      const soldItems = loot.items.filter(isSold);
+      const unsoldCount = loot.items.length - soldItems.length;
+      const mesoIncome = soldItems.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const twdIncome = soldItems.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
 
       const mesoExpenses = loot.expenses.filter(ex => !isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
       const twdExpenses = loot.expenses.filter(ex => isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
@@ -2436,7 +2516,7 @@ function jsonResponse_(obj) {
       const twdPerPerson = splitCount > 0 ? Math.floor(twdNet / splitCount) : 0;
       const twdRem = splitCount > 0 ? twdNet - (twdPerPerson * splitCount) : 0;
 
-      document.getElementById('loot-stat-item-count').textContent = loot.items.length;
+      document.getElementById('loot-stat-item-count').textContent = `已售 ${soldItems.length} / 未售 ${unsoldCount}`;
       document.getElementById('loot-stat-income').textContent = `${fmtMeso(mesoIncome)} 楓幣`;
       document.getElementById('loot-stat-income-twd').textContent = `NT$ ${fmtMeso(twdIncome)}`;
 
@@ -2473,10 +2553,15 @@ function jsonResponse_(obj) {
             ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/35 text-[10px] font-bold">台幣</span>'
             : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
           const amtClass = cur === 'twd' ? 'text-yellow-200' : 'text-amber-300';
+          const sold = it.sold !== false;
+          const statusBtn = isRaidLeader(r)
+            ? `<button type="button" data-toggle-loot-sold="${it.id}" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${sold ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/35' : 'bg-amber-500/20 text-amber-200 border-amber-500/40 hover:bg-amber-500/35'}">${sold ? '✔ 已售出' : '⏳ 未售出'}</button>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${sold ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-200 border-amber-500/30'}">${sold ? '已售出' : '未售出'}</span>`;
           return `
-            <tr class="hover:bg-white/[0.03]">
+            <tr class="hover:bg-white/[0.03] ${sold ? '' : 'opacity-75'}">
               <td class="py-2 px-3 font-medium text-white">${escapeHtml(it.name)}</td>
               <td class="py-2 px-3 text-stone-300">${escapeHtml(it.winner || '—')}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">${statusBtn}</td>
               <td class="py-2 px-3 text-right whitespace-nowrap">
                 <span class="mr-1.5">${badge}</span>
                 <span class="font-mono font-semibold ${amtClass}">${fmtCurrency(it.price, cur)}</span>
@@ -2531,7 +2616,8 @@ function jsonResponse_(obj) {
         ...(loot.items.length > 0
           ? loot.items.map(it => {
               const cur = it.currency === 'twd' ? 'twd' : 'meso';
-              return `  ・${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtCurrency(it.price, cur)}`;
+              const st = it.sold !== false ? '[已售出]' : '[未售出・暫不計入]';
+              return `  ・${st} ${it.name}${it.winner ? '（得標：' + it.winner + '）' : ''}：${fmtCurrency(it.price, cur)}`;
             })
           : ['  ・（尚無掉寶紀錄）']),
         `總收入：${fmtMeso(mesoIncome)} 楓幣 ／ NT$ ${fmtMeso(twdIncome)}`,
@@ -2554,6 +2640,94 @@ function jsonResponse_(obj) {
       document.getElementById('loot-report-preview').value = reportLines.join('\n');
     }
 
+    function renderReceipt(r) {
+      const loot = ensureLootObj(r);
+      if (!loot.receipts || typeof loot.receipts !== 'object') loot.receipts = {};
+      const isTwd = (x) => (x && x.currency === 'twd');
+      const soldItems = loot.items.filter(it => it && it.sold !== false);
+
+      const mesoIncome = soldItems.filter(it => !isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const twdIncome = soldItems.filter(it => isTwd(it)).reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+      const mesoExpenses = loot.expenses.filter(ex => !isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const twdExpenses = loot.expenses.filter(ex => isTwd(ex)).reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      const taxRate = Math.min(50, Math.max(0, Number(loot.taxRate) || 0));
+      const mesoNet = Math.max(0, mesoIncome - mesoExpenses - Math.floor(mesoIncome * (taxRate / 100)));
+      const twdNet = Math.max(0, twdIncome - twdExpenses - Math.floor(twdIncome * (taxRate / 100)));
+
+      const eligible = getLootEligibleMembers(r, loot);
+      const splitCount = loot.splitMode === 'custom'
+        ? Math.max(1, parseInt(loot.customCount, 10) || 1)
+        : eligible.length;
+      const mesoPer = splitCount > 0 ? Math.floor(mesoNet / splitCount) : 0;
+      const twdPer = splitCount > 0 ? Math.floor(twdNet / splitCount) : 0;
+
+      const claimedCount = eligible.filter(m => loot.receipts[m.id] && loot.receipts[m.id].claimed).length;
+      document.getElementById('rec-stat-sold-items').textContent = `${soldItems.length} 筆`;
+      document.getElementById('rec-stat-progress').textContent = `${claimedCount} / ${eligible.length}`;
+      document.getElementById('rec-stat-unclaimed').textContent = `待領收 ${Math.max(0, eligible.length - claimedCount)} 人`;
+      document.getElementById('rec-stat-meso').textContent = `${fmtMeso(mesoPer)} 楓幣`;
+      document.getElementById('rec-stat-twd').textContent = `NT$ ${fmtMeso(twdPer)}`;
+
+      // Sold items list
+      const soldEl = document.getElementById('rec-sold-list');
+      if (soldItems.length === 0) {
+        soldEl.innerHTML = '<div class="text-xs text-stone-500 py-6 text-center">目前尚無「已售出」的寶物，請先至「寶物分贓結算」頁將寶物標記為已售出。</div>';
+      } else {
+        soldEl.innerHTML = soldItems.map(it => {
+          const cur = it.currency === 'twd' ? 'twd' : 'meso';
+          const badge = cur === 'twd'
+            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/35 text-[10px] font-bold">台幣</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/35 text-[10px] font-bold">楓幣</span>';
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-obsidian-950/90 border border-emerald-500/20 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${escapeHtml(it.name)}</div>
+                <div class="text-[11px] text-stone-400">買家／得標：${escapeHtml(it.winner || '未指定')}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="mb-0.5">${badge}</div>
+                <div class="font-mono font-bold ${cur === 'twd' ? 'text-yellow-200' : 'text-amber-300'}">${fmtCurrency(it.price, cur)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Members receipt table
+      const tbody = document.getElementById('rec-members-tbody');
+      const empty = document.getElementById('rec-members-empty');
+      if (eligible.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        const canEdit = isRaidLeader(r);
+        tbody.innerHTML = eligible.map(m => {
+          const rec = loot.receipts[m.id] || { claimed: false, note: '', time: '' };
+          const btnHtml = canEdit
+            ? `<button type="button" data-toggle-receipt="${m.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${rec.claimed ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-obsidian-950 text-stone-300 border-white/15 hover:text-white'}">${rec.claimed ? '✔ 已領收' : '標記領收'}</button>`
+            : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${rec.claimed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-white/5 text-stone-400 border-white/10'}">${rec.claimed ? '已領收' : '待領收'}</span>`;
+          const noteHtml = canEdit
+            ? `<div class="space-y-0.5"><input type="text" data-receipt-note="${m.id}" value="${escapeHtml(rec.note || '')}" placeholder="後五碼／交易備註" class="w-full min-w-[120px] px-2 py-1 rounded bg-obsidian-950 border border-white/10 text-[11px] text-stone-200 outline-none focus:border-emerald-500" />${rec.time ? `<div class="text-[10px] text-stone-500">${escapeHtml(rec.time)}</div>` : ''}</div>`
+            : `<div class="text-[11px] text-stone-300">${escapeHtml(rec.note || '—')}${rec.time ? `<div class="text-[10px] text-stone-500">${escapeHtml(rec.time)}</div>` : ''}</div>`;
+          return `
+            <tr class="hover:bg-white/[0.03] ${rec.claimed ? 'bg-emerald-950/10' : ''}">
+              <td class="py-2 px-3">
+                <div class="font-bold text-white">${escapeHtml(m.ign)}</div>
+                <div class="text-[10px] text-stone-400">${escapeHtml(m.job)} Lv.${m.level}</div>
+              </td>
+              <td class="py-2 px-3 text-right font-mono text-[11px] whitespace-nowrap">
+                <div class="text-amber-300">${fmtMeso(mesoPer)} 楓幣</div>
+                <div class="text-teal-200">NT$ ${fmtMeso(twdPer)}</div>
+              </td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">${btnHtml}</td>
+              <td class="py-2 px-3">${noteHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
     function renderDetail() {
       const r = getActiveRaid();
       if (!r) { openLobby(); return; }
@@ -2564,6 +2738,7 @@ function jsonResponse_(obj) {
       renderJobDist(r);
       renderSquads(r);
       renderLoot(r);
+      renderReceipt(r);
       renderChecklist(r);
       renderAnnouncement(r);
       applyPermissionUI(r);
@@ -3188,6 +3363,7 @@ function jsonResponse_(obj) {
       });
       const r = getActiveRaid();
       if (tabName === 'loot' && r) { renderLoot(r); applyPermissionUI(r); refreshIcons(); }
+      if (tabName === 'receipt' && r) { renderReceipt(r); applyPermissionUI(r); refreshIcons(); }
       if (tabName === 'squads' && r) { renderSquads(r); applyPermissionUI(r); refreshIcons(); }
       if (tabName === 'export' && r) renderAnnouncement(r);
     }
@@ -3527,8 +3703,18 @@ function jsonResponse_(obj) {
       const commitSave = () => {
         if (getCurrentAccount() && document.getElementById('cb-sync-profile') && document.getElementById('cb-sync-profile').checked) {
           const acct = getCurrentAccount();
-          acct.profile = { ign, level, job, role, atk, hp, prequest, note, skills, supplies, duties };
-          updateAuthUI();
+          const accts = ensureAccountsObj();
+          const dupAcct = Object.values(accts).find(a =>
+            a.username.toLowerCase() !== acct.username.toLowerCase() &&
+            a.profile && a.profile.ign &&
+            a.profile.ign.trim().toLowerCase() === ign.toLowerCase()
+          );
+          if (!dupAcct) {
+            acct.profile = { ign, level, job, role, atk, hp, prequest, note, skills, supplies, duties };
+            updateAuthUI();
+          } else {
+            showToast(`角色 ID「${ign}」已綁定其他帳號，本次僅完成報名不覆寫預設角色。`, 'info');
+          }
         }
         const maxP = r.maxPlayers || 30;
         let finalStatus = status;
@@ -3932,10 +4118,23 @@ function jsonResponse_(obj) {
       e.preventDefault();
       const acct = getCurrentAccount();
       if (!acct) return;
+      const ign = document.getElementById('prof-ign').value.trim();
+      if (ign) {
+        const accts = ensureAccountsObj();
+        const dupAcct = Object.values(accts).find(a =>
+          a.username.toLowerCase() !== acct.username.toLowerCase() &&
+          a.profile && a.profile.ign &&
+          a.profile.ign.trim().toLowerCase() === ign.toLowerCase()
+        );
+        if (dupAcct) {
+          showToast(`角色 ID「${ign}」已被帳號「${dupAcct.username}」建立使用，不可重複建立！`, 'error');
+          return;
+        }
+      }
       const level = parseInt(document.getElementById('prof-level').value, 10) || 100;
       if (level < 50 || level > 120) { showToast('目前開放三轉階段，角色等級上限為 120 等。', 'error'); return; }
       acct.profile = {
-        ign: document.getElementById('prof-ign').value.trim(),
+        ign,
         level,
         job: document.getElementById('prof-job').value,
         role: document.getElementById('prof-role').value,
@@ -3976,9 +4175,10 @@ function jsonResponse_(obj) {
       const name = document.getElementById('loot-item-name').value.trim();
       const winner = document.getElementById('loot-item-winner').value.trim();
       const currency = document.getElementById('loot-item-currency').value === 'twd' ? 'twd' : 'meso';
+      const sold = document.getElementById('loot-item-sold').checked;
       const price = Math.max(0, parseInt(document.getElementById('loot-item-price').value, 10) || 0);
       if (!name) return;
-      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, currency, price });
+      loot.items.push({ id: 'li_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, winner, currency, price, sold });
       document.getElementById('loot-item-form').reset();
       saveState();
       renderLoot(r);
@@ -3987,6 +4187,22 @@ function jsonResponse_(obj) {
     });
 
     document.getElementById('loot-items-tbody').addEventListener('click', (e) => {
+      const soldBtn = e.target.closest('button[data-toggle-loot-sold]');
+      if (soldBtn) {
+        const r = getActiveRaid();
+        if (!r || !requireLeader(r, '切換寶物售出狀態')) return;
+        const loot = ensureLootObj(r);
+        const item = loot.items.find(it => it.id === soldBtn.dataset.toggleLootSold);
+        if (item) {
+          item.sold = item.sold === false ? true : false;
+          saveState();
+          renderLoot(r);
+          renderReceipt(r);
+          refreshIcons();
+          showToast(`已將「${item.name}」標記為${item.sold ? '已售出（納入分紅與領收）' : '未售出'}。`, 'info');
+        }
+        return;
+      }
       const btn = e.target.closest('button[data-del-loot-item]');
       const r = getActiveRaid();
       if (!btn || !r || !requireLeader(r, '刪除掉寶紀錄')) return;
@@ -4045,10 +4261,56 @@ function jsonResponse_(obj) {
       copyText(document.getElementById('loot-report-preview').value);
     });
 
-    ['squad-perm-banner', 'loot-perm-banner'].forEach(id => {
+    ['squad-perm-banner', 'loot-perm-banner', 'receipt-perm-banner'].forEach(id => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.closest('button[data-quick-login]')) openAuthModal('login');
       });
+    });
+
+    // Receipt Page Event Listeners
+    document.getElementById('rec-members-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-toggle-receipt]');
+      const r = getActiveRaid();
+      if (!btn || !r || !requireLeader(r, '標記領收狀態')) return;
+      const loot = ensureLootObj(r);
+      if (!loot.receipts) loot.receipts = {};
+      const mid = btn.dataset.toggleReceipt;
+      const cur = loot.receipts[mid] || { claimed: false, note: '', time: '' };
+      cur.claimed = !cur.claimed;
+      cur.time = cur.claimed ? new Date().toLocaleString('zh-TW', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      loot.receipts[mid] = cur;
+      saveState();
+      renderReceipt(r);
+      refreshIcons();
+    });
+
+    document.getElementById('rec-members-tbody').addEventListener('change', (e) => {
+      const inp = e.target.closest('input[data-receipt-note]');
+      const r = getActiveRaid();
+      if (!inp || !r) return;
+      if (!requireLeader(r, '編輯領收備註')) { renderReceipt(r); return; }
+      const loot = ensureLootObj(r);
+      if (!loot.receipts) loot.receipts = {};
+      const mid = inp.dataset.receiptNote;
+      const cur = loot.receipts[mid] || { claimed: false, note: '', time: '' };
+      cur.note = inp.value.trim();
+      loot.receipts[mid] = cur;
+      saveState();
+    });
+
+    document.getElementById('btn-copy-unclaimed').addEventListener('click', () => {
+      const r = getActiveRaid();
+      if (!r) return;
+      const loot = ensureLootObj(r);
+      if (!loot.receipts) loot.receipts = {};
+      const eligible = getLootEligibleMembers(r, loot);
+      const unclaimed = eligible.filter(m => !(loot.receipts[m.id] && loot.receipts[m.id].claimed));
+      if (unclaimed.length === 0) {
+        showToast('全體團員皆已完成分紅領收！', 'success');
+        return;
+      }
+      const msg = `💰 【煙雨閣｜寶物分紅領收提醒】「${r.title}」（${formatDateTimeDisplay(r.date, r.time)}）\n尚未領收（${unclaimed.length} 人）：${unclaimed.map(m => m.ign).join('、')}\n請私訊團長「${r.leader}」完成領收！`;
+      copyText(msg);
     });
 
     // Init -> start at Lobby
